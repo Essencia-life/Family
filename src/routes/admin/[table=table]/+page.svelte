@@ -12,7 +12,9 @@
 	const open = new SvelteSet<string>();
 	const cell = (column: string, value: unknown) => {
 		const field = r.fields.find((f) => f.name === column);
-		return field ? toInput(field, value).replace('T', ' ') : String(value ?? '');
+		const text = field ? toInput(field, value) : String(value ?? '');
+		// Only datetimes: replacing the first "T" everywhere ate the first letter of titles like "Tree and Sky".
+		return field?.type === 'datetime' ? text.replace('T', ' ') : text;
 	};
 
 	// On phones each row is a card: the title, the other columns as one line under it, and Delete beside it.
