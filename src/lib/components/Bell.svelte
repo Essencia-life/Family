@@ -74,6 +74,8 @@
 	}
 	.news {
 		position: fixed; inset: 4.5rem 1rem auto auto; margin: 0; width: min(22rem, calc(100vw - 2rem)); padding: 1.2rem 1.3rem;
+		/* The bell sits in the nowrap header nav, so wrap explicitly; long lists scroll down, never sideways. */
+		white-space: normal; overflow-wrap: anywhere; overflow-x: hidden; overflow-y: auto; max-height: calc(100dvh - 6rem);
 		color: var(--color-ink); background: rgba(15, 22, 15, 0.86); backdrop-filter: blur(16px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
 	}
 	.live { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; margin-bottom: 0.8rem; padding: 0.8rem 0.9rem; border-radius: 18px 6px 18px 6px; border: 1px solid rgba(232, 180, 85, 0.5); background: linear-gradient(160deg, rgba(232, 180, 85, 0.14), rgba(232, 180, 85, 0.03)); }
