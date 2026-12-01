@@ -1,4 +1,5 @@
 import { command, query } from '$app/server';
+import { lisbonToday } from '#lib/content.ts';
 import { groupNews } from '#lib/notifications.ts';
 import { db, must } from '#lib/server/db.ts';
 import { requireMember } from '#lib/server/guard.ts';
@@ -14,8 +15,8 @@ export const getNotifications = query(async () => {
 	const [live, moon, practices, courses, recordings, threads, replies] = await Promise.all([
 		db.from('practices').select('id, title, starts_at').gte('starts_at', from).lte('starts_at', to).order('starts_at').limit(1).maybeSingle(),
 		db.from('moon_themes').select('theme, starts_at').gte('starts_at', from).lte('starts_at', to).limit(1).maybeSingle(),
-		// A live practice counts as new once it has started, so planned streams show up as "Live soon" instead.
-		db.from('practices').select('title, starts_at').or(`created_at.gt.${since},starts_at.gt.${since}`),
+		// A practice counts as new once its publish date (and, for a live stream, its start) has come, not when it was entered.
+		db.from('practices').select('title, starts_at, published_on').or(`created_at.gt.${since},starts_at.gt.${since},published_on.gt.${lisbonToday(Date.parse(since))}`),
 		db.from('courses').select('title').gt('created_at', since),
 		db.from('recordings').select('title').gt('created_at', since),
 		db.from('threads').select('id').gt('created_at', since).neq('author_id', member.id),
@@ -27,7 +28,7 @@ export const getNotifications = query(async () => {
 			.eq('threads.author_id', member.id)
 	]);
 	const items = groupNews({
-		practices: must(practices).filter((p) => !p.starts_at || Date.parse(p.starts_at) <= now),
+		practices: must(practices).filter((p) => p.published_on <= lisbonToday(now) && (!p.starts_at || Date.parse(p.starts_at) <= now)),
 		courses: must(courses),
 		recordings: must(recordings),
 		threads: must(threads),

@@ -57,3 +57,6 @@ export const formatSession = (iso: string) =>
 		minute: '2-digit',
 		timeZone: 'Europe/Lisbon'
 	});
+
+/** Today's date in Lisbon (YYYY-MM-DD), to compare with `published_on`. */
+export const lisbonToday = (now = Date.now()) => new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' });
