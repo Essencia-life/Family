@@ -1,11 +1,12 @@
 import { error } from '@sveltejs/kit';
 import { query } from '$app/server';
 import * as v from 'valibot';
+import { lisbonToday } from '#lib/content.ts';
 import { db, must } from '#lib/server/db.ts';
 import { requireMember } from '#lib/server/guard.ts';
 import { thumbnails } from '#lib/video.ts';
 
-const PRACTICE = 'id, week, type, title, teacher, minutes, description, video_provider, video_id, starts_at';
+const PRACTICE = 'id, week, type, title, teacher, minutes, description, video_provider, video_id, starts_at, published_on';
 
 /** A live stream that has not ended yet. Afterwards the practice is its recording in the library. */
 const planned = (p: { starts_at: string | null; minutes: number }, now = Date.now()) =>
@@ -14,7 +15,7 @@ const planned = (p: { starts_at: string | null; minutes: number }, now = Date.no
 /** Public teaser for the landing page: no videos, no descriptions. */
 export const getPreview = query(async () => {
 	const [practices, courses] = await Promise.all([
-		db.from('practices').select('id, week, type, title, teacher, minutes, video_provider, video_id').or(`starts_at.is.null,starts_at.lt.${new Date().toISOString()}`).order('week', { ascending: false }).order('published_on', { ascending: false }).limit(6),
+		db.from('practices').select('id, week, type, title, teacher, minutes, video_provider, video_id').or(`starts_at.is.null,starts_at.lt.${new Date().toISOString()}`).lte('published_on', lisbonToday()).order('week', { ascending: false }).order('published_on', { ascending: false }).limit(6),
 		db.from('courses').select('slug, title, duration, colors, creator, lessons(count)').order('position')
 	]);
 	return {
@@ -34,11 +35,13 @@ export const getPractices = query(async () => {
 		db.from('practised').select('practice_id').eq('user_id', member.id)
 	]);
 	const done = new Set(must(practised).map((p) => p.practice_id));
-	return must(practices).map((p) => ({ ...p, practised: done.has(p.id), planned: planned(p) }));
+	const today = lisbonToday();
+	// `upcoming`: not in the library yet (publish date ahead, or a live stream that has not ended).
+	return must(practices).map((p) => ({ ...p, practised: done.has(p.id), planned: planned(p), upcoming: planned(p) || p.published_on > today }));
 });
 
 /** The library: uploaded practices and the recordings of past live streams. */
-export const getLibrary = query(async () => (await getPractices()).filter((p) => !p.planned));
+export const getLibrary = query(async () => (await getPractices()).filter((p) => !p.upcoming));
 
 /** Planned live streams (including one running now), soonest first. */
 export const getLiveSessions = query(async () =>
@@ -49,7 +52,7 @@ export const getPractice = query(v.pipe(v.string(), v.uuid()), async (id) => {
 	const all = await getPractices();
 	const practice = all.find((p) => p.id === id);
 	if (!practice) error(404, 'Practice not found');
-	const library = all.filter((p) => !p.planned);
+	const library = all.filter((p) => !p.upcoming);
 	const i = library.indexOf(practice);
 	return { practice, newer: i < 0 ? null : (library[i - 1] ?? null), older: i < 0 ? null : (library[i + 1] ?? null) };
 });
