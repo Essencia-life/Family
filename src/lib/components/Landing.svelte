@@ -173,22 +173,21 @@
 		<div class="wrap text-center">
 			<p class="eyebrow mb-3">Membership</p>
 			<h2 class="display mb-4 text-3xl md:text-5xl">Become a remember member.</h2>
-			<p class="mx-auto mb-12 max-w-xl leading-relaxed opacity-75">Your membership directly supports Essência: the project, the land and the community that lives it.</p>
+			<p class="mx-auto mb-12 max-w-xl leading-relaxed opacity-75">
+				Your membership directly supports Essência: the project, the land and the community that lives it.
+				{#if EARLY_BIRD}<br /><b class="text-terra">Early-bird prices for the first {PRICES.earlyBirdSeats} members.</b>{/if}
+			</p>
+			{#snippet price(full: number, bird: number, per: string)}
+				<p class="my-2 font-display text-4xl text-terra">
+					€{EARLY_BIRD ? bird : full}<span class="text-sm opacity-60"> / {per}</span>
+					{#if EARLY_BIRD}<s class="ml-1 text-lg opacity-50">€{full}</s>{/if}
+				</p>
+			{/snippet}
 			<div class="mx-auto grid max-w-2xl gap-6 md:grid-cols-2">
 				<div class="pc">
-					<p class="font-display text-lg font-bold text-forest">
-						Monthly{#if EARLY_BIRD}<span class="chip ml-1">Early bird</span>{/if}
-					</p>
-					{#if EARLY_BIRD}
-						<p class="my-2 font-display text-4xl text-terra">
-							€{PRICES.earlyBird}<span class="text-sm opacity-60"> / month</span>
-							<s class="ml-1 text-lg opacity-50">€{PRICES.monthly}</s>
-						</p>
-					{:else}
-						<p class="my-2 font-display text-4xl text-terra">€{PRICES.monthly}<span class="text-sm opacity-60"> / month</span></p>
-					{/if}
+					<p class="font-display text-lg font-bold text-forest">Monthly</p>
+					{@render price(PRICES.monthly, PRICES.earlyBird.monthly, 'month')}
 					<ul class="ticks mb-7 flex flex-col gap-1.5">
-						{#if EARLY_BIRD}<li>Launch price for the first {PRICES.earlyBirdSeats} members</li>{/if}
 						<li>New videos every week &amp; sunrise videos</li>
 						<li>The whole practice library &amp; intro classes</li>
 						<li>New moon check-ins &amp; the exchange</li>
@@ -201,7 +200,7 @@
 					<p class="font-display text-lg font-bold text-forest">
 						Yearly <span class="chip ml-1">Best value</span>
 					</p>
-					<p class="my-2 font-display text-4xl text-terra">€{PRICES.yearly}<span class="text-sm opacity-60"> / year</span></p>
+					{@render price(PRICES.yearly, PRICES.earlyBird.yearly, 'year')}
 					<ul class="ticks mb-7 flex flex-col gap-1.5">
 						<li>Everything in monthly</li>
 						<li>Save on twelve months</li>
