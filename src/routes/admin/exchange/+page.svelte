@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { deletePost } from '#lib/remote/admin.remote.ts';
-	import { getThreads } from '#lib/remote/community.remote.ts';
+	import { getOffers, getThreads } from '#lib/remote/community.remote.ts';
 	import { SvelteSet } from 'svelte/reactivity';
 
-	const threads = $derived(await getThreads());
+	const [threads, offers] = $derived(await Promise.all([getThreads(), getOffers()]));
 	const open = new SvelteSet<string>();
 	const date = (iso: string) => iso.slice(0, 16).replace('T', ' ');
 
-	async function remove(kind: 'threads' | 'replies', id: string, what: string) {
+	async function remove(kind: 'threads' | 'replies' | 'offers', id: string, what: string) {
 		if (confirm(`Delete ${what}? This cannot be undone.`)) await deletePost({ kind, id });
 	}
 </script>
@@ -44,4 +44,19 @@
 	</div>
 {:else}
 	<p class="muted">No posts yet.</p>
+{/each}
+
+<h2 class="display mt-10 mb-4 text-2xl">Member offers</h2>
+
+{#each offers as o (o.id)}
+	<div class="flex items-start gap-2 border-b border-white/8 py-3 text-[0.85rem]">
+		<p class="min-w-0 flex-1 break-words">
+			<span class="font-display">{o.title}</span> · {o.discount}
+			<span class="muted block">{o.author_name} · {date(o.updated_at)}</span>
+			<span class="muted block whitespace-pre-line">{o.body}</span>
+		</p>
+		<button class="shrink-0 text-glow underline" onclick={() => remove('offers', o.id, `the offer “${o.title}” by ${o.author_name}`)}>Delete</button>
+	</div>
+{:else}
+	<p class="muted">No offers yet.</p>
 {/each}

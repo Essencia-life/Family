@@ -82,3 +82,37 @@ export const replyToThread = form(
 		await getThreads().refresh();
 	}
 );
+
+/** Services members offer each other at a discount. Every member has at most one offer. */
+export const getOffers = query(async () => {
+	await requireMember();
+	return must(
+		await db
+			.from('offers')
+			.select('id, author_id, author_name, title, body, discount, contact, updated_at')
+			.order('updated_at', { ascending: false })
+	);
+});
+
+const optional = (max: number) => v.optional(v.pipe(v.string(), v.trim(), v.maxLength(max)));
+
+/** Creates or replaces the member's one offer. */
+export const saveOffer = form(
+	v.object({ title: text(120), body: text(2000), discount: text(80), contact: optional(200) }),
+	async ({ title, body, discount, contact }) => {
+		const member = await requireMember();
+		must(
+			await db.from('offers').upsert(
+				{ author_id: member.id, author_name: member.name, title, body, discount, contact: contact || null, updated_at: new Date().toISOString() },
+				{ onConflict: 'author_id' }
+			)
+		);
+		await getOffers().refresh();
+	}
+);
+
+export const deleteMyOffer = command(async () => {
+	const member = await requireMember();
+	must(await db.from('offers').delete().eq('author_id', member.id));
+	await getOffers().refresh();
+});
