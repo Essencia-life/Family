@@ -3,6 +3,7 @@
 	import { ART, THREAD_CATEGORIES } from '#lib/content.ts';
 	import { formatDay } from '#lib/moon.ts';
 	import Moon from '#lib/components/Moon.svelte';
+	import MoonMemories from '#lib/components/MoonMemories.svelte';
 	import PlayIcon from '#lib/components/PlayIcon.svelte';
 	import Thumb from '#lib/components/Thumb.svelte';
 	import {
@@ -82,6 +83,8 @@
 			</div>
 			<div class="moonwrap flex justify-center"><Moon size={260} /></div>
 		</div>
+
+		<MoonMemories />
 
 		{#if moon.length}
 		<h2 class="display mt-14 mb-4 text-2xl md:text-3xl">New moon recordings</h2>
