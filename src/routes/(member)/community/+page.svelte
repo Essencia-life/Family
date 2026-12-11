@@ -113,6 +113,14 @@
 		</div>
 		{/if}
 
+		<a href="/community/members" class="glass mt-14 flex items-center justify-between gap-4">
+			<span>
+				<span class="display block text-2xl md:text-3xl">Meet the <span class="accent">family.</span></span>
+				<span class="muted text-[0.88rem]">See who else remembers with you: where they live, what they love, who has been here.</span>
+			</span>
+			<span class="link shrink-0">All members &rarr;</span>
+		</a>
+
 		<div id="exchange" class="mt-14 mb-2 scroll-mt-20">
 			<h2 class="display text-2xl md:text-3xl">The <span class="accent">exchange.</span></h2>
 		</div>

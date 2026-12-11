@@ -3,6 +3,7 @@ import { command, form, query } from '$app/server';
 import * as v from 'valibot';
 import { THREAD_CATEGORIES } from '#lib/content.ts';
 import { nextNewMoons } from '#lib/moon.ts';
+import { PLACEHOLDER_MEMBERS } from '#lib/members.ts';
 import { db, must } from '#lib/server/db.ts';
 import { requireMember } from '#lib/server/guard.ts';
 
@@ -82,3 +83,8 @@ export const replyToThread = form(
 		await getThreads().refresh();
 	}
 );
+
+export const getMembers = query(async () => {
+	await requireMember();
+	return PLACEHOLDER_MEMBERS;
+});
