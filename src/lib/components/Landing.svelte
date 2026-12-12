@@ -177,7 +177,7 @@
 			</p>
 			{#snippet price(full: number, bird: number, per: string)}
 				<p class="my-2 font-display text-4xl text-terra">
-					<span class="relative">€{EARLY_BIRD ? bird : full}{#if EARLY_BIRD}<span class="absolute top-1 -right-3 text-2xl leading-none text-amber">*</span>{/if}</span><span class="text-sm opacity-60 {EARLY_BIRD ? 'ml-4' : 'ml-1'}">/ {per}</span>
+					<span class="relative">€{EARLY_BIRD ? bird : full}{#if EARLY_BIRD}<span class="absolute top-4 -right-2.5 text-2xl leading-none text-amber">*</span>{/if}</span><span class="text-sm opacity-60 {EARLY_BIRD ? 'ml-2.5' : 'ml-1'}">/ {per}</span>
 					{#if EARLY_BIRD}<s class="ml-1 text-lg opacity-50">€{full}</s>{/if}
 				</p>
 			{/snippet}
@@ -209,7 +209,8 @@
 				</div>
 			</div>
 			{#if EARLY_BIRD}
-				<p class="mt-8 font-accent text-lg text-forest italic"><span class="text-amber">*</span> Early-bird price for the first {PRICES.earlyBirdSeats} members</p>
+				<!-- On mobile it sticks to the bottom while the plans are on screen. -->
+				<p class="early mt-8 font-accent text-lg text-forest italic"><span class="text-amber">*</span> Early-bird price for the first {PRICES.earlyBirdSeats} members</p>
 			{/if}
 		</div>
 	</section>
