@@ -172,15 +172,12 @@
 		<div class="wrap text-center">
 			<p class="eyebrow mb-3">Membership</p>
 			<h2 class="display mb-4 text-3xl md:text-5xl">Become a remember member.</h2>
-			<p class="mx-auto mb-8 max-w-xl leading-relaxed opacity-75">
+			<p class="mx-auto mb-12 max-w-xl leading-relaxed opacity-75">
 				Your membership directly supports Essência: the project, the land and the community that lives it.
 			</p>
-			{#if EARLY_BIRD}
-				<p class="limit mb-12"><i></i>Early bird · only for the first {PRICES.earlyBirdSeats} members</p>
-			{/if}
 			{#snippet price(full: number, bird: number, per: string)}
 				<p class="my-2 font-display text-4xl text-terra">
-					€{EARLY_BIRD ? bird : full}<span class="text-sm opacity-60"> / {per}</span>
+					€{EARLY_BIRD ? bird : full}{#if EARLY_BIRD}<sup class="text-amber">*</sup>{/if}<span class="text-sm opacity-60"> / {per}</span>
 					{#if EARLY_BIRD}<s class="ml-1 text-lg opacity-50">€{full}</s>{/if}
 				</p>
 			{/snippet}
@@ -211,6 +208,9 @@
 					<a href={join} class="btn btn-amber">Start yearly</a>
 				</div>
 			</div>
+			{#if EARLY_BIRD}
+				<p class="mt-8 font-accent text-lg text-forest italic"><span class="text-amber">*</span> Early-bird price for the first {PRICES.earlyBirdSeats} members</p>
+			{/if}
 		</div>
 	</section>
 	<section class="day pb-20">

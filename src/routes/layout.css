@@ -206,9 +206,6 @@ body::before {
 	.pc { position: relative; border: 1px solid rgba(103, 118, 94, 0.28); border-radius: 28px 8px 28px 8px; padding: 2rem 1.8rem; background: rgba(255, 255, 255, 0.6); text-align: left; }
 	.pc.best { border-color: var(--color-amber); background: linear-gradient(160deg, #fff7e0, #f8e7bb); box-shadow: 0 24px 60px rgba(196, 146, 42, 0.25); transform: translateY(-8px); }
 	.pc .chip { background: rgba(196, 146, 42, 0.2); color: #7a5a14; }
-	.limit { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.6rem 1.3rem; border-radius: 20px 6px 20px 6px; background: var(--color-amber); color: #2b1f0c; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; box-shadow: 0 10px 30px rgba(196, 146, 42, 0.35); }
-	.limit i { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #2b1f0c; animation: blink 1.6s ease-in-out infinite; }
-	@keyframes blink { 50% { opacity: 0.25; } }
 	.day details { border-bottom: 1px solid rgba(103, 118, 94, 0.25); padding: 1.1rem 0; }
 	.day details summary { font-family: var(--font-display); font-weight: 700; color: var(--color-forest); font-size: 1.05rem; display: flex; justify-content: space-between; }
 	.day details summary::after { content: '+'; color: var(--color-amber); font-size: 1.3rem; line-height: 1; }
