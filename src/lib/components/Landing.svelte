@@ -12,12 +12,12 @@
 	const join = '/login?callbackUrl=/';
 	const faq = [
 		['What does "remember member" mean?', 'We see healing as remembering, revealing and blossoming, not as fixing something that is wrong. As a member you remember who you already are, together with others.'],
-		['Do I need experience?', 'No. Every practice is made for mixed levels, and the intro classes start from the beginning.'],
+		['Do I need experience?', 'No. Every practice is made for mixed levels, and the courses start from the beginning.'],
 		['How often is there something new?', 'Every week there are new practice videos, and regularly a sunrise from the land. Watch whenever it suits you.'],
 		['Can I cancel?', 'Yes, any time from your account page.'],
 		['Where does my money go?', 'Directly into Essência: the project, the land and the community that lives there. It pays for making the practices and courses and keeps the life on the land going.']
 	];
-	const marquee = [...PRACTICE_TYPES, 'New videos every week', 'Sunrise videos', 'New moon check-ins', 'Intro classes'];
+	const marquee = [...PRACTICE_TYPES, 'New videos every week', 'Sunrise videos', 'New moon check-ins', 'Courses'];
 	// Fixed pseudo-random positions so server and browser render the same stars.
 	const stars = Array.from({ length: 46 }, (_, i) => ({ x: (i * 61.8) % 100, y: (i * 37.3) % 100, d: ((i * 0.7) % 3).toFixed(1) }));
 	const hills = [
@@ -118,7 +118,7 @@
 					<p class="muted text-center text-[0.82rem]">Greet the day with us on the land</p>
 				</div>
 				<div class="tile t-d rv">
-					<span class="chip">Intro classes</span>
+					<span class="chip">Courses</span>
 					<div class="mt-5 flex flex-col gap-2.5">
 						{#each preview.courses as c (c.slug)}
 							<div class="flex items-center gap-3">
@@ -130,7 +130,6 @@
 							</div>
 						{/each}
 					</div>
-					<p class="muted mt-4 text-[0.78rem]">Each creator offers the full course on their own website.</p>
 				</div>
 				<div class="tile t-e rv">
 					<span class="chip">The exchange</span>
@@ -189,7 +188,7 @@
 					{@render price(PRICES.monthly, PRICES.earlyBird.monthly, 'month')}
 					<ul class="ticks mb-7 flex flex-col gap-1.5">
 						<li>New videos every week &amp; sunrise videos</li>
-						<li>The whole practice library &amp; intro classes</li>
+						<li>The whole practice library &amp; courses</li>
 						<li>New moon check-ins &amp; the exchange</li>
 						<li>Directly supports the project &amp; community</li>
 						<li>Cancel any time</li>

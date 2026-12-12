@@ -52,9 +52,9 @@
 				<div class="glass glow">
 					<p class="display text-xl">Want to go deeper?</p>
 					<p class="muted mt-1 mb-4 text-[0.85rem]">
-						{course.creator ?? 'The creator'} offers the full course on their own website.
+						Continue with {course.creator ?? 'the creator'}.
 					</p>
-					<a href={course.creator_url} class="btn btn-amber btn-sm" target="_blank" rel="noopener">Full course &nearr;</a>
+					<a href={course.creator_url} class="btn btn-amber btn-sm" target="_blank" rel="noopener">Continue &nearr;</a>
 				</div>
 			{/if}
 			</aside>
