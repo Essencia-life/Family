@@ -177,7 +177,7 @@
 			</p>
 			{#snippet price(full: number, bird: number, per: string)}
 				<p class="my-2 font-display text-4xl text-terra">
-					€{EARLY_BIRD ? bird : full}{#if EARLY_BIRD}<sup class="text-amber">*</sup>{/if}<span class="text-sm opacity-60"> / {per}</span>
+					<span class="relative">€{EARLY_BIRD ? bird : full}{#if EARLY_BIRD}<span class="absolute top-1 -right-3 text-2xl leading-none text-amber">*</span>{/if}</span><span class="text-sm opacity-60 {EARLY_BIRD ? 'ml-4' : 'ml-1'}">/ {per}</span>
 					{#if EARLY_BIRD}<s class="ml-1 text-lg opacity-50">€{full}</s>{/if}
 				</p>
 			{/snippet}
