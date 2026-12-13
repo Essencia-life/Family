@@ -23,5 +23,5 @@
 	<Thumb colors={c.colors} svg={COURSE_SVG} video={c.video}><Ring pct={percent(c.doneCount, c.lessonCount)} /></Thumb>
 	<p class="ttl mt-3 text-[1.3rem]!">{c.title}</p>
 	<p class="muted my-1 text-[0.86rem] leading-snug">{c.blurb}</p>
-	<p class="meta mt-2!">Intro class · {c.lessonCount} lessons · {c.duration}{c.creator ? ` · by ${c.creator}` : ''}</p>
+	<p class="meta mt-2!">{c.lessonCount} lessons · {c.duration}{c.creator ? ` · by ${c.creator}` : ''}</p>
 </a>

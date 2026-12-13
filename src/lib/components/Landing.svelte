@@ -12,15 +12,14 @@
 	const join = '/login?callbackUrl=/';
 	const faq = [
 		['What does "remember member" mean?', 'We see healing as remembering, revealing and blossoming, not as fixing something that is wrong. As a member you remember who you already are, together with others.'],
-		['Do I need experience?', 'No. Every practice is made for mixed levels, and the intro classes start from the beginning.'],
-		["What if I can't join live?", 'Every live session is recorded, so you can practise when it suits you.'],
+		['Do I need experience?', 'No. Every practice is made for mixed levels, and the courses start from the beginning.'],
+		['How often is there something new?', 'Every week there are new practice videos, and regularly a sunrise from the land. Watch whenever it suits you.'],
 		['Can I cancel?', 'Yes, any time from your account page.'],
-		['Where does my money go?', 'Into making the practices and courses, and into the life of the community on the land.']
+		['Where does my money go?', 'Directly into Essência: the project, the land and the community that lives there. It pays for making the practices and courses and keeps the life on the land going.']
 	];
-	const marquee = [...PRACTICE_TYPES, 'Live sessions', 'New moon check-ins', 'Intro classes'];
+	const marquee = [...PRACTICE_TYPES, 'New videos every week', 'Sunrise videos', 'New moon check-ins', 'Courses'];
 	// Fixed pseudo-random positions so server and browser render the same stars.
 	const stars = Array.from({ length: 46 }, (_, i) => ({ x: (i * 61.8) % 100, y: (i * 37.3) % 100, d: ((i * 0.7) % 3).toFixed(1) }));
-	const forumDots = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: 100 + 50 * Math.cos((i * Math.PI) / 4), y: 70 + 50 * Math.sin((i * Math.PI) / 4), glow: i % 3 === 0 }));
 	const hills = [
 		{ s: 0.1, h: '52%', d: 'M0,190 C240,110 430,70 700,130 S1180,190 1440,100 L1440,400 L0,400Z', fill: '#26392a' },
 		{ s: 0.05, h: '38%', d: 'M0,250 C260,180 520,235 760,190 S1220,140 1440,220 L1440,400 L0,400Z', fill: '#17261b' },
@@ -86,10 +85,10 @@
 			<h2 class="display rv mb-12 max-w-2xl text-3xl md:text-5xl">One community, <span class="accent">many ways</span> to be part of it.</h2>
 			<div class="bento">
 				<div class="tile t-a rv">
-					<span class="chip">Twice a week</span>
-					<h3 class="display mt-4 mb-3 max-w-sm text-3xl md:text-4xl">Live on the land, recorded for later.</h3>
+					<span class="chip">Every week</span>
+					<h3 class="display mt-4 mb-3 max-w-sm text-3xl md:text-4xl">New videos from the land, every week.</h3>
 					<p class="muted mb-5 max-w-xs text-[0.95rem] leading-relaxed">
-						Join the morning practice live, or watch the recording when it suits you. A growing library of meditation, breathwork and more.
+						Fresh practices every week, to watch whenever it suits you. A growing library of meditation, breathwork and more.
 					</p>
 					<div class="flex max-w-xs flex-wrap gap-2">
 						{#each PRACTICE_TYPES as t (t)}<span class="chip">{t}</span>{/each}
@@ -109,16 +108,17 @@
 					<p class="muted text-center text-[0.82rem]">Reflect, share and set an intention</p>
 				</div>
 				<div class="tile t-c rv">
-					<span class="chip">ZEGG Forum</span>
+					<span class="chip">Regularly</span>
 					<svg viewBox="0 0 200 140" class="my-3 w-full" aria-hidden="true">
-						<circle cx="100" cy="70" r="50" fill="none" stroke="rgba(252,250,244,.2)" stroke-width="2" />
-						{#each forumDots as d, i (i)}<circle cx={d.x} cy={d.y} r="7" fill={d.glow ? '#e8b455' : 'rgba(252,250,244,.6)'} />{/each}
+						{#each [0, 1, 2, 3, 4, 5, 6] as i (i)}<line x1="100" y1="96" x2={100 + 62 * Math.cos(Math.PI * (1 + i / 6))} y2={96 + 62 * Math.sin(Math.PI * (1 + i / 6))} stroke="rgba(232,180,85,.35)" stroke-width="2" />{/each}
+						<circle cx="100" cy="96" r="34" fill="#e8b455" />
+						<path d="M0,96 C50,84 150,84 200,96 L200,140 L0,140Z" fill="#17261b" />
 					</svg>
-					<p class="display text-center text-xl">Recorded rounds</p>
-					<p class="muted text-center text-[0.82rem]">See how the Forum works</p>
+					<p class="display text-center text-xl">Sunrise videos</p>
+					<p class="muted text-center text-[0.82rem]">Greet the day with us on the land</p>
 				</div>
 				<div class="tile t-d rv">
-					<span class="chip">Intro classes</span>
+					<span class="chip">Courses</span>
 					<div class="mt-5 flex flex-col gap-2.5">
 						{#each preview.courses as c (c.slug)}
 							<div class="flex items-center gap-3">
@@ -130,7 +130,6 @@
 							</div>
 						{/each}
 					</div>
-					<p class="muted mt-4 text-[0.78rem]">Each creator offers the full course on their own website.</p>
 				</div>
 				<div class="tile t-e rv">
 					<span class="chip">The exchange</span>
@@ -172,39 +171,47 @@
 	<section id="pricing" class="day scroll-mt-16 py-20">
 		<div class="wrap text-center">
 			<p class="eyebrow mb-3">Membership</p>
-			<h2 class="display mb-12 text-3xl md:text-5xl">Become a remember member.</h2>
+			<h2 class="display mb-4 text-3xl md:text-5xl">Become a remember member.</h2>
+			<p class="mx-auto mb-12 max-w-xl leading-relaxed opacity-75">
+				Your membership directly supports Essência: the project, the land and the community that lives it.
+			</p>
+			{#snippet price(full: number, bird: number, per: string)}
+				<p class="my-2 font-display text-4xl text-terra">
+					<span class="relative">€{EARLY_BIRD ? bird : full}{#if EARLY_BIRD}<span class="absolute top-4 -right-2.5 text-2xl leading-none text-amber">*</span>{/if}</span><span class="text-sm opacity-60 {EARLY_BIRD ? 'ml-2.5' : 'ml-1'}">/ {per}</span>
+					{#if EARLY_BIRD}<s class="ml-1 text-lg opacity-50">€{full}</s>{/if}
+				</p>
+			{/snippet}
 			<div class="mx-auto grid max-w-2xl gap-6 md:grid-cols-2">
 				<div class="pc">
 					<p class="font-display text-lg font-bold text-forest">Monthly</p>
-					<p class="my-2 font-display text-4xl text-terra">€{PRICES.monthly}<span class="text-sm opacity-60"> / month</span></p>
+					{@render price(PRICES.monthly, PRICES.earlyBird.monthly, 'month')}
 					<ul class="ticks mb-7 flex flex-col gap-1.5">
-						<li>Two live sessions a week, all recorded</li>
-						<li>The whole practice library &amp; intro classes</li>
+						<li>New videos every week &amp; sunrise videos</li>
+						<li>The whole practice library &amp; courses</li>
 						<li>New moon check-ins &amp; the exchange</li>
+						<li>Directly supports the project &amp; community</li>
 						<li>Cancel any time</li>
 					</ul>
 					<a href={join} class="btn btn-forest">Start monthly</a>
 				</div>
 				<div class="pc best">
 					<p class="font-display text-lg font-bold text-forest">
-						Yearly <span class="chip ml-1">{EARLY_BIRD ? 'Early bird' : 'Best value'}</span>
+						Yearly <span class="chip ml-1">Best value</span>
 					</p>
-					{#if EARLY_BIRD}
-						<p class="my-2 font-display text-4xl text-terra">
-							€{PRICES.earlyBird}<span class="text-sm opacity-60"> / year</span>
-							<s class="ml-1 text-lg opacity-50">€{PRICES.yearly}</s>
-						</p>
-					{:else}
-						<p class="my-2 font-display text-4xl text-terra">€{PRICES.yearly}<span class="text-sm opacity-60"> / year</span></p>
-					{/if}
+					{@render price(PRICES.yearly, PRICES.earlyBird.yearly, 'year')}
 					<ul class="ticks mb-7 flex flex-col gap-1.5">
 						<li>Everything in monthly</li>
-						<li>{EARLY_BIRD ? 'Launch price, only for the first members' : 'Save on twelve months'}</li>
+						<li>Save on twelve months</li>
+						<li>Discount on Essência events, retreats, stays &amp; healing packages</li>
 						<li>Cancel any time</li>
 					</ul>
 					<a href={join} class="btn btn-amber">Start yearly</a>
 				</div>
 			</div>
+			{#if EARLY_BIRD}
+				<!-- On mobile it sticks to the bottom while the plans are on screen. -->
+				<p class="early mt-8 font-accent text-lg text-forest italic"><span class="text-amber">*</span> Early-bird price for the first {PRICES.earlyBirdSeats} members</p>
+			{/if}
 		</div>
 	</section>
 	<section class="day pb-20">

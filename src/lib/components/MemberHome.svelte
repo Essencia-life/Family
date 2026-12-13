@@ -80,7 +80,7 @@
 				<span>
 					<span class="meta mt-0! block">Your journey</span>
 					<span class="display block text-xl">{rhythm.thisMonth} {rhythm.thisMonth === 1 ? 'morning' : 'mornings'} this month</span>
-					<span class="muted text-[0.84rem]">{started} {started === 1 ? 'intro class' : 'intro classes'} in progress</span>
+					<span class="muted text-[0.84rem]">{started} {started === 1 ? 'course' : 'courses'} in progress</span>
 				</span>
 			</div>
 		</div>
@@ -88,7 +88,7 @@
 		{#if continuing.length}
 		<div class="mt-14 mb-4 flex items-end justify-between">
 			<h2 class="display text-2xl md:text-3xl">Continue learning</h2>
-			<a href="/courses" class="link">All intro classes</a>
+			<a href="/courses" class="link">All courses</a>
 		</div>
 		<div class="rail wide">
 			{#each continuing as course (course.slug)}<CourseCard {course} />{/each}

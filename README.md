@@ -1,6 +1,6 @@
 # Essência Family
 
-Membership platform for Essência Family: a weekly morning practice, courses with lesson progress, new moon sharing circles, ZEGG Forum recordings and a members' exchange.
+Membership platform for Essência Family: new practice videos every week, sunrise videos, courses with lesson progress, new moon sharing circles, ZEGG Forum recordings and a members' exchange.
 
 Built with SvelteKit 3 (remote functions), Auth.js and Supabase.
 
