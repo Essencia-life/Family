@@ -7,18 +7,30 @@
 	import Thumb from '#lib/components/Thumb.svelte';
 	import {
 		createThread,
+		deleteMyOffer,
 		getCircles,
 		getMoonRecordings,
+		getOffers,
 		getThreads,
 		replyToThread,
+		saveOffer,
 		setGoing
 	} from '#lib/remote/community.remote.ts';
 	import { getRecordings } from '#lib/remote/content.remote.ts';
 
-	const [circles, moon, recordings, threads] = $derived(
-		await Promise.all([getCircles(), getMoonRecordings(), getRecordings(), getThreads()])
+	const [circles, moon, recordings, threads, offers] = $derived(
+		await Promise.all([getCircles(), getMoonRecordings(), getRecordings(), getThreads(), getOffers()])
 	);
 	let writing = $state(false);
+	let offering = $state(false);
+	const mine = $derived(offers.find((o) => o.author_id === page.data.session?.user?.id));
+	const href = (contact: string) =>
+		/^https?:\/\//.test(contact) ? contact : /^[^\s@]+@[^\s@]+$/.test(contact) ? `mailto:${contact}` : undefined;
+
+	function editOffer() {
+		for (const name of ['title', 'body', 'discount', 'contact'] as const) saveOffer.fields[name].set(mine?.[name] ?? '');
+		offering = true;
+	}
 	let topic = $state<string>('All');
 	const shown = $derived(topic === 'All' ? threads : threads.filter((t) => t.category === topic));
 	const me = $derived(page.data.session?.user?.name || 'You');
@@ -204,6 +216,76 @@
 				</details>
 			{:else}
 				<p class="muted italic">Nothing here yet. Start the first conversation.</p>
+			{/each}
+		</div>
+
+		<div id="offers" class="mt-14 mb-2 scroll-mt-20">
+			<h2 class="display text-2xl md:text-3xl">Member <span class="accent">offers.</span></h2>
+		</div>
+		<p class="muted mb-5 text-[0.88rem]">
+			What members offer each other, for less: a session, a stay, a craft. Each member can share one offer.
+		</p>
+
+		{#if offering}
+			<form
+				class="glass mb-4 flex flex-col gap-3"
+				{...saveOffer.enhance(async ({ submit }) => {
+					if (await submit()) offering = false;
+				})}
+			>
+				<input class="field" placeholder="What do you offer? e.g. Thai massage" aria-label="Offer" {...saveOffer.fields.title.as('text')} />
+				{#each saveOffer.fields.title.issues() ?? [] as issue (issue.message)}<p class="issue">{issue.message}</p>{/each}
+				<input class="field" placeholder="Discount for members, e.g. 20% off" aria-label="Discount" {...saveOffer.fields.discount.as('text')} />
+				{#each saveOffer.fields.discount.issues() ?? [] as issue (issue.message)}<p class="issue">{issue.message}</p>{/each}
+				<textarea class="field" rows="3" placeholder="A few words about it: where, how, for whom" aria-label="Description" {...saveOffer.fields.body.as('text')}></textarea>
+				{#each saveOffer.fields.body.issues() ?? [] as issue (issue.message)}<p class="issue">{issue.message}</p>{/each}
+				<input class="field" placeholder="How to reach you: website or email (optional)" aria-label="Contact" {...saveOffer.fields.contact.as('text')} />
+				<div class="flex flex-wrap gap-2">
+					<button class="btn btn-amber btn-sm" disabled={saveOffer.pending > 0}>{mine ? 'Save' : 'Share offer'}</button>
+					<button type="button" class="btn btn-ghost btn-sm" onclick={() => (offering = false)}>Cancel</button>
+					{#if mine}
+						<button
+							type="button"
+							class="btn btn-ghost btn-sm ml-auto"
+							onclick={async () => {
+								if (confirm('Remove your offer?')) {
+									await deleteMyOffer();
+									offering = false;
+								}
+							}}>Remove</button
+						>
+					{/if}
+				</div>
+			</form>
+		{:else}
+			<button class="glass compose mb-4" onclick={editOffer}>
+				<span class="av {hue(me)}">{me[0]}</span>
+				<span class="flex-1 text-left font-accent text-[1.2rem] text-ink/50 italic">
+					{mine ? `Your offer: ${mine.title}` : 'What could you offer other members?'}
+				</span>
+				<span class="btn btn-amber btn-sm">{mine ? 'Edit' : 'Offer'}</span>
+			</button>
+		{/if}
+
+		<div class="grid gap-4 md:grid-cols-3">
+			{#each offers as o (o.id)}
+				{@const link = o.contact && href(o.contact)}
+				<div class="glass flex flex-col gap-3">
+					<span class="flex items-center gap-3">
+						<span class="av {hue(o.author_name)}">{o.author_name[0]}</span>
+						<b class="display text-[0.95rem] text-stone">{o.author_name}</b>
+					</span>
+					<span class="display text-[1.2rem] text-stone">{o.title}</span>
+					<span class="chip self-start">{o.discount}</span>
+					<p class="muted text-[0.88rem] leading-[1.65] whitespace-pre-line">{o.body}</p>
+					{#if o.contact}
+						<p class="mt-auto text-[0.82rem] break-words">
+							{#if link}<a class="text-glow underline" href={link} target="_blank" rel="noopener">{o.contact}</a>{:else}{o.contact}{/if}
+						</p>
+					{/if}
+				</div>
+			{:else}
+				<p class="muted italic">No offers yet. Be the first to share yours.</p>
 			{/each}
 		</div>
 	</div>

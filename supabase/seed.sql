@@ -72,3 +72,8 @@ insert into public.moon_themes (circle_on, theme, invitation) values
   ('2026-12-09', 'Remembering', 'What did you remember about yourself this month? Bring one moment to share.'),
   ('2027-01-07', 'Seeds', 'Which intention do you want to plant for the year ahead?'),
   ('2027-02-06', 'Blossoming', 'Where do you feel something opening in you?');
+
+-- Example member offers (one per member).
+insert into public.offers (author_id, author_name, title, body, discount, contact) values
+  ('00000000-0000-0000-0000-000000000002', 'Tomás', 'Garden design consultation', 'A walk through your land and a simple permaculture plan for the first season, online or on site in the Algarve.', '30% off for members', 'https://example.com/tomas'),
+  ('00000000-0000-0000-0000-000000000005', 'Mara',  'Thai massage', 'A 90 minute session in Lisbon. Grounding, slow and quiet.', '€15 off a session', 'mara@example.com');
