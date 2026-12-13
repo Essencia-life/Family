@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { forceCollide, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3-force';
-	import { GROUPINGS, countryName, firstName, type MemberProfile } from '#lib/members.ts';
+	import { GROUPINGS, VISITS, countryName, firstName, type MemberProfile } from '#lib/members.ts';
 	import { getMembers } from '#lib/remote/community.remote.ts';
 
 	type Node = MemberProfile & SimulationNodeDatum;
@@ -67,7 +67,7 @@
 
 	const hue = (name: string) => `a${[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 5}`;
 	const tags = (m: MemberProfile) =>
-		[m.resident && 'Lives at Essência', m.volunteered && 'Volunteered here', m.coming && 'Coming to the new moon', !!m.practised && `${m.practised} practice${m.practised > 1 ? 's' : ''} done`, ...m.interests].filter(Boolean);
+		[VISITS[m.visited] && `Essência: ${VISITS[m.visited].toLowerCase()}`, m.coming && 'Coming to the new moon', !!m.practised && `${m.practised} practice${m.practised > 1 ? 's' : ''} done`, ...m.interests].filter(Boolean);
 </script>
 
 <div class="py-10">

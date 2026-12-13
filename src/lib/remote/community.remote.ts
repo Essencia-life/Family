@@ -92,7 +92,7 @@ export const getMembers = query(async (): Promise<MemberProfile[]> => {
 	// shortcut: reads everyone in one go (Supabase caps a query at 1000 rows); page it when the community outgrows that.
 	const [users, profiles, practised, rsvps] = await Promise.all([
 		db.schema('next_auth').from('users').select('id, name, email, image'),
-		db.from('profiles').select('user_id, country, resident, volunteered, interests, show_in_overview, show_practices, show_moon'),
+		db.from('profiles').select('user_id, country, visited, interests, show_in_overview, show_practices, show_moon'),
 		db.from('practised').select('user_id'),
 		db.from('circle_rsvps').select('user_id').eq('circle_on', nextNewMoons(1)[0])
 	]);
@@ -110,8 +110,7 @@ export const getMembers = query(async (): Promise<MemberProfile[]> => {
 				name: u.name?.trim() || 'Member',
 				image: u.image,
 				country: p?.country ?? '',
-				resident: p?.resident ?? false,
-				volunteered: p?.volunteered ?? false,
+				visited: p?.visited ?? '',
 				interests: p?.interests ?? [],
 				// Private settings are applied here, so hidden data never reaches the browser.
 				practised: p?.show_practices === false ? null : (done.get(u.id) ?? 0),

@@ -4,13 +4,21 @@ export type MemberProfile = {
 	image?: string | null;
 	/** ISO 3166 code, empty when not shared. */
 	country: string;
-	resident: boolean;
-	volunteered: boolean;
+	/** How this member has been at Essência, empty when not (yet). */
+	visited: string;
 	interests: string[];
 	/** Practices done, or null when the member keeps them private. */
 	practised: number | null;
 	/** Announced to come to the next new moon circle (false when not announced or private). */
 	coming: boolean;
+};
+
+/** The ways to have been at Essência (the keys are stored in profiles.visited). */
+export const VISITS: Record<string, string> = {
+	resident: 'Lives here',
+	volunteer: 'As a volunteer',
+	guest: 'As a guest',
+	participant: 'As an event or retreat participant'
 };
 
 export const INTERESTS = ['Permaculture', 'Yoga', 'Breathwork', 'Meditation', 'Community life', 'Healing'] as const;
@@ -30,8 +38,7 @@ export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
 export const GROUPINGS: Record<string, (m: MemberProfile) => string> = {
 	Everyone: () => 'Remember members',
 	Country: (m) => countryName(m.country) || 'Not shared',
-	'Been here': (m) => (m.volunteered ? 'Volunteered at Essência' : 'Not yet visited'),
-	'Lives here': (m) => (m.resident ? 'Lives at Essência' : 'Lives elsewhere'),
+	Visited: (m) => VISITS[m.visited] ?? 'Not yet visited',
 	Interest: (m) => m.interests[0] ?? 'Open to all',
 	'Next new moon': (m) => (m.coming ? 'Coming to the new moon' : 'Not announced')
 };

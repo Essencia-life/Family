@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import PhotoUpload from '#lib/components/PhotoUpload.svelte';
-	import { COUNTRIES, INTERESTS, countryName } from '#lib/members.ts';
+	import { COUNTRIES, INTERESTS, VISITS, countryName } from '#lib/members.ts';
 	import { PRICES } from '#lib/pricing.ts';
 	import { getAccount, updateName, updateProfile } from '#lib/remote/account.remote.ts';
 
@@ -12,7 +13,7 @@
 		if (seeded) return;
 		seeded = true;
 		const p = account.profile;
-		updateProfile.fields.set({ country: p?.country ?? '', resident: p?.resident ?? false, volunteered: p?.volunteered ?? false, interests: (p?.interests ?? []) as (typeof INTERESTS)[number][],
+		updateProfile.fields.set({ country: p?.country ?? '', visited: p?.visited ?? '', interests: (p?.interests ?? []) as (typeof INTERESTS)[number][],
 			// Everything is visible until a member switches it off.
 			show_in_overview: p?.show_in_overview ?? true, show_practices: p?.show_practices ?? true, show_moon: p?.show_moon ?? true });
 	});
@@ -21,6 +22,9 @@
 
 <div class="py-10">
 	<div class="wrap max-w-2xl!">
+		{#if page.url.searchParams.has('welcome')}
+			<p class="glass glow mb-6 text-[0.95rem]">Welcome to the family! Add a photo and a few words about you, so the others can find you. You can change everything later.</p>
+		{/if}
 		<p class="eyebrow mb-2">Account</p>
 		<h1 class="display mb-8 text-4xl">Your <span class="accent">membership.</span></h1>
 
@@ -75,8 +79,13 @@
 						{#each [...COUNTRIES].sort((a, b) => countryName(a).localeCompare(countryName(b))) as c (c)}<option value={c}>{countryName(c)}</option>{/each}
 					</select>
 				</label>
-				<label class="flex items-center gap-2"><input {...updateProfile.fields.resident.as('checkbox')} /> I live at Essência</label>
-				<label class="flex items-center gap-2"><input {...updateProfile.fields.volunteered.as('checkbox')} /> I have volunteered at Essência</label>
+				<label class="flex flex-col gap-1">
+					Have you visited Essência?
+					<select class="field" {...updateProfile.fields.visited.as('select')}>
+						<option value="">Not yet</option>
+						{#each Object.entries(VISITS) as [key, label] (key)}<option value={key}>{label}</option>{/each}
+					</select>
+				</label>
 				<fieldset>
 					<legend class="mb-2">What are you interested in?</legend>
 					<div class="flex flex-wrap gap-x-5 gap-y-2">
