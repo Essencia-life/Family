@@ -1,9 +1,19 @@
 <script lang="ts">
+	import PhotoUpload from '#lib/components/PhotoUpload.svelte';
+	import { COUNTRIES, INTERESTS, countryName } from '#lib/members.ts';
 	import { PRICES } from '#lib/pricing.ts';
-	import { getAccount, updateName } from '#lib/remote/account.remote.ts';
+	import { getAccount, updateName, updateProfile } from '#lib/remote/account.remote.ts';
 
 	const account = $derived(await getAccount());
 	const m = $derived(account.membership);
+	// Fill the profile form once with what is saved.
+	let seeded = false;
+	$effect(() => {
+		if (seeded) return;
+		seeded = true;
+		const p = account.profile;
+		updateProfile.fields.set({ country: p?.country ?? '', resident: p?.resident ?? false, volunteered: p?.volunteered ?? false, interests: (p?.interests ?? []) as (typeof INTERESTS)[number][] });
+	});
 	const renews = $derived(m?.renews_on && new Date(m.renews_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
 </script>
 
@@ -44,6 +54,39 @@
 			<div class="mt-4 flex items-center gap-3">
 				<button class="btn btn-amber btn-sm" disabled={updateName.pending > 0}>Save</button>
 				{#if updateName.result?.saved}<span class="muted text-[0.8rem]">Saved</span>{/if}
+			</div>
+		</form>
+
+		<div class="glass mb-5">
+			<p class="display mb-3 text-xl">Your photo</p>
+			<PhotoUpload image={account.image} name={account.name} onchange={() => getAccount().refresh()} />
+		</div>
+
+		<form class="glass mb-5" {...updateProfile}>
+			<p class="display mb-1 text-xl">About you</p>
+			<p class="muted mb-3 text-[0.85rem]">Shown to other members in the members overview.</p>
+			<div class="flex flex-col gap-4 text-[0.85rem]">
+				<label class="flex flex-col gap-1">
+					Where do you live?
+					<select class="field" {...updateProfile.fields.country.as('select')}>
+						<option value="">Prefer not to say</option>
+						{#each [...COUNTRIES].sort((a, b) => countryName(a).localeCompare(countryName(b))) as c (c)}<option value={c}>{countryName(c)}</option>{/each}
+					</select>
+				</label>
+				<label class="flex items-center gap-2"><input {...updateProfile.fields.resident.as('checkbox')} /> I live at Essência</label>
+				<label class="flex items-center gap-2"><input {...updateProfile.fields.volunteered.as('checkbox')} /> I have volunteered at Essência</label>
+				<fieldset>
+					<legend class="mb-2">What are you interested in?</legend>
+					<div class="flex flex-wrap gap-x-5 gap-y-2">
+						{#each INTERESTS as i (i)}
+							<label class="flex items-center gap-2"><input {...updateProfile.fields.interests.as('checkbox', i)} /> {i}</label>
+						{/each}
+					</div>
+				</fieldset>
+			</div>
+			<div class="mt-4 flex items-center gap-3">
+				<button class="btn btn-amber btn-sm" disabled={updateProfile.pending > 0}>Save</button>
+				{#if updateProfile.result?.saved}<span class="muted text-[0.8rem]">Saved</span>{/if}
 			</div>
 		</form>
 

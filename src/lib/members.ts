@@ -1,34 +1,32 @@
 export type MemberProfile = {
 	id: string;
 	name: string;
-	image?: string;
+	image?: string | null;
+	/** ISO 3166 code, empty when not shared. */
 	country: string;
 	resident: boolean;
 	volunteered: boolean;
 	interests: string[];
 };
 
+export const INTERESTS = ['Permaculture', 'Yoga', 'Breathwork', 'Meditation', 'Community life', 'Healing'] as const;
+
+// shortcut: a curated list of likely home countries instead of all ~250; add codes when a member asks.
+export const COUNTRIES = [
+	'PT', 'DE', 'NL', 'ES', 'NO', 'BR', 'GB', 'FR', 'IT', 'AT', 'CH', 'BE', 'DK', 'SE', 'FI', 'IE', 'PL', 'CZ', 'HU', 'GR',
+	'RO', 'BG', 'HR', 'SI', 'LT', 'LV', 'EE', 'UA', 'US', 'CA', 'MX', 'AR', 'CO', 'CL', 'ZA', 'AU', 'NZ', 'IN', 'JP', 'IL'
+];
+
+const regions = new Intl.DisplayNames('en', { type: 'region' });
+export const countryName = (code: string) => (code ? (regions.of(code) ?? code) : '');
+
+export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
+
 /** Ways to group the member cloud: a label per member. */
 export const GROUPINGS: Record<string, (m: MemberProfile) => string> = {
 	Everyone: () => 'Remember members',
-	Country: (m) => m.country,
+	Country: (m) => countryName(m.country) || 'Not shared',
 	'Been here': (m) => (m.volunteered ? 'Volunteered at Essência' : 'Not yet visited'),
 	'Lives here': (m) => (m.resident ? 'Lives at Essência' : 'Lives elsewhere'),
 	Interest: (m) => m.interests[0] ?? 'Open to all'
 };
-
-const NAMES =
-	'Ana Lucas Mia Tomás Lena Pieter Sofia Jonas Inês Mateo Clara Finn Leonor Elias Maya Noah Ella David Rita Oskar Nadine Simona Østein Julia Rafael Amara Leo Hanna Bruno Zoe Miguel Luisa Theo Carla Kai Marta Felix Nora Diego Ida'.split(' ');
-const COUNTRIES = ['Portugal', 'Germany', 'Netherlands', 'Spain', 'Norway', 'Brazil', 'United Kingdom'];
-const INTERESTS = ['Permaculture', 'Yoga', 'Breathwork', 'Meditation', 'Community life', 'Healing'];
-
-// shortcut: invented placeholder members until profiles hold country, residency, volunteering and interests.
-export const PLACEHOLDER_MEMBERS: MemberProfile[] = NAMES.map((name, i) => ({
-	id: `m${i}`,
-	name,
-	// Skewed towards Portugal and Germany so groups differ in size, like a real community.
-	country: COUNTRIES[[0, 0, 1, 0, 2, 1, 3, 0, 4, 1, 5, 6][i % 12]],
-	resident: i % 7 === 0,
-	volunteered: i % 3 === 0 || i % 7 === 0,
-	interests: [INTERESTS[(i * 5) % 13 % INTERESTS.length], INTERESTS[(i + 2) % INTERESTS.length]]
-}));

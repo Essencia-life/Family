@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { forceCollide, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3-force';
-	import { GROUPINGS, type MemberProfile } from '#lib/members.ts';
+	import { GROUPINGS, countryName, firstName, type MemberProfile } from '#lib/members.ts';
 	import { getMembers } from '#lib/remote/community.remote.ts';
 
 	type Node = MemberProfile & SimulationNodeDatum;
@@ -9,9 +9,11 @@
 	const members = $derived(await getMembers());
 	let grouping = $state('Everyone');
 	let selected = $state<MemberProfile>();
+	let hovered = $state<string>();
 	let width = $state(0);
 	// d3 moves the nodes in place; `frame` is copied from them on every tick so Svelte redraws.
 	let frame = $state.raw<{ node: Node; x: number; y: number }[]>([]);
+	const tip = $derived(frame.find((f) => f.node.id === hovered));
 
 	const label = $derived(GROUPINGS[grouping]);
 	const groups = $derived.by(() => {
@@ -89,22 +91,29 @@
 			{#each frame as { node, x, y } (node.id)}
 				<button
 					class="av {hue(node.name)}"
-					aria-label="{node.name}, {node.country}"
+					aria-label="{node.name}, {countryName(node.country) || 'country not shared'}"
 					aria-pressed={selected?.id === node.id}
 					style:transform="translate({x - R}px, {y - R}px)"
+					onpointerenter={() => (hovered = node.id)}
+					onpointerleave={() => (hovered = undefined)}
+					onfocus={() => (hovered = node.id)}
+					onblur={() => (hovered = undefined)}
 					onclick={() => (selected = selected?.id === node.id ? undefined : node)}
 				>
-					{#if node.image}<img src={node.image} alt="" />{:else}{node.name[0]}{/if}
+					{#if node.image}<img src={node.image} alt="" referrerpolicy="no-referrer" />{:else}{node.name[0]}{/if}
 				</button>
 			{/each}
+			{#if tip}
+				<span class="tip" style:transform="translate({tip.x}px, {Math.max(tip.y - R - 6, 30)}px) translate(-50%, -100%)">{firstName(tip.node.name)}</span>
+			{/if}
 		</div>
 
 		{#if selected}
 			<div class="glass mt-4 flex items-center gap-4" aria-live="polite">
-				<span class="av big {hue(selected.name)}">{#if selected.image}<img src={selected.image} alt="" />{:else}{selected.name[0]}{/if}</span>
+				<span class="av big {hue(selected.name)}">{#if selected.image}<img src={selected.image} alt="" referrerpolicy="no-referrer" />{:else}{selected.name[0]}{/if}</span>
 				<div>
 					<p class="ttl">{selected.name}</p>
-					<p class="muted text-[0.85rem]">{selected.country}</p>
+					<p class="muted text-[0.85rem]">{countryName(selected.country) || 'Country not shared'}</p>
 					<div class="mt-2 flex flex-wrap gap-1.5">
 						{#each tags(selected) as t (t)}<span class="chip">{t}</span>{/each}
 					</div>
@@ -120,6 +129,7 @@
 	.glabel span { font-family: var(--font-display); font-style: normal; font-size: 0.7rem; color: rgba(239, 234, 219, 0.6); }
 	.av { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; font: 700 1rem var(--font-display); color: #241a08; border: 2px solid var(--color-night); cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
 	.av:hover, .av[aria-pressed='true'] { border-color: var(--color-glow); box-shadow: 0 0 0 4px rgba(232, 180, 85, 0.25); z-index: 1; }
+	.tip { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap; padding: 0.25rem 0.65rem; border-radius: 10px 3px 10px 3px; background: rgba(8, 12, 9, 0.92); border: 1px solid rgba(252, 250, 244, 0.2); font-size: 0.78rem; color: var(--color-stone); }
 	.av.big { position: static; width: 64px; height: 64px; flex-shrink: 0; font-size: 1.4rem; cursor: default; }
 	.av img { width: 100%; height: 100%; object-fit: cover; }
 	.a0 { background: #e8b455; } .a1 { background: #9fb38a; } .a2 { background: #8fb6c2; } .a3 { background: #d9a68a; } .a4 { background: #c9b8e0; }

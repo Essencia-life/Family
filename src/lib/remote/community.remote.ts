@@ -3,9 +3,9 @@ import { command, form, query } from '$app/server';
 import * as v from 'valibot';
 import { THREAD_CATEGORIES } from '#lib/content.ts';
 import { nextNewMoons } from '#lib/moon.ts';
-import { PLACEHOLDER_MEMBERS } from '#lib/members.ts';
+import type { MemberProfile } from '#lib/members.ts';
 import { db, must } from '#lib/server/db.ts';
-import { requireMember } from '#lib/server/guard.ts';
+import { isMaintainer, requireMember } from '#lib/server/guard.ts';
 
 const text = (max: number) => v.pipe(v.string(), v.trim(), v.nonEmpty('Please write something'), v.maxLength(max));
 
@@ -84,7 +84,26 @@ export const replyToThread = form(
 	}
 );
 
-export const getMembers = query(async () => {
+export const getMembers = query(async (): Promise<MemberProfile[]> => {
 	await requireMember();
-	return PLACEHOLDER_MEMBERS;
+	// shortcut: reads everyone in one go (Supabase caps a query at 1000 rows); page it when the community outgrows that.
+	const [users, profiles] = await Promise.all([
+		db.schema('next_auth').from('users').select('id, name, email, image'),
+		db.from('profiles').select('user_id, country, resident, volunteered, interests')
+	]);
+	const byUser = new Map(must(profiles).map((p) => [p.user_id, p]));
+	return must(users)
+		.filter((u) => !isMaintainer(u.email)) // the team's own accounts are test users and admins
+		.map((u) => {
+			const p = byUser.get(u.id);
+			return {
+				id: u.id,
+				name: u.name?.trim() || 'Member',
+				image: u.image,
+				country: p?.country ?? '',
+				resident: p?.resident ?? false,
+				volunteered: p?.volunteered ?? false,
+				interests: p?.interests ?? []
+			};
+		});
 });
