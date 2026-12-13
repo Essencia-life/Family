@@ -79,12 +79,12 @@
 					{/if}
 					<button class="btn btn-ghost" onclick={shareReflection}>Share your reflection</button>
 				</div>
-				{#if circles.coming.length}
+				{#if circles.coming.total}
 					<div class="mt-6">
 						<p class="muted mb-2 text-[0.82rem]">
-							{circles.going ? 'You and ' : ''}{circles.coming.length} {circles.going ? 'other ' : ''}{circles.coming.length === 1 ? 'member is' : 'members are'} coming
+							{circles.going ? 'You and ' : ''}{circles.coming.total} {circles.going ? 'other ' : ''}{circles.coming.total === 1 ? 'member is' : 'members are'} coming
 						</p>
-						<AvatarStack members={circles.coming} />
+						<AvatarStack members={circles.coming.shown} />
 					</div>
 				{/if}
 				<p class="muted mt-6 text-[0.8rem]">Then: {circles.later.map(formatDay).join(' and ')}</p>

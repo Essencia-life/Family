@@ -27,12 +27,12 @@
 				>
 					{p.practised ? '✓ Practised' : 'Mark as practised'}
 				</button>
-				{#if practisedBy.length}
+				{#if practisedBy.total}
 					<div class="mt-6">
 						<p class="muted mb-2 text-[0.82rem]">
-							{p.practised ? 'You and ' : ''}{practisedBy.length} {p.practised ? 'other ' : ''}{practisedBy.length === 1 ? 'member' : 'members'} practised this
+							{p.practised ? 'You and ' : ''}{practisedBy.total} {p.practised ? 'other ' : ''}{practisedBy.total === 1 ? 'member' : 'members'} practised this
 						</p>
-						<AvatarStack members={practisedBy} />
+						<AvatarStack members={practisedBy.shown} />
 					</div>
 				{/if}
 			</div>
