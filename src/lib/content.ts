@@ -10,7 +10,7 @@ const forumDots = [0, 1, 2, 3, 4, 5, 6, 7]
 	.join('');
 
 const HILLS =
-	'<path d="M0,165 Q80,135 160,158 T320,148 V200H0Z" fill="rgba(0,0,0,.28)"/><path d="M0,185 Q100,165 200,182 T320,176 V200H0Z" fill="rgba(0,0,0,.28)"/>';
+	'<path d="M0,165 Q80,135 160,158 T320,148 V200H0Z" style="fill:rgb(var(--art-hill) / .28)"/><path d="M0,185 Q100,165 200,182 T320,176 V200H0Z" style="fill:rgb(var(--art-hill) / .28)"/>';
 
 const art: Record<string, { colors: [string, string]; svg: string }> = {
 	Yoga: {
@@ -39,12 +39,17 @@ const art: Record<string, { colors: [string, string]; svg: string }> = {
 	}
 };
 
-export const ART = Object.fromEntries(Object.entries(art).map(([k, a]) => [k, { ...a, svg: a.svg + HILLS }]));
+// Light strokes become the theme's ink colour, so the artwork reads on pastel (light) and on deep (dark) backgrounds.
+const themed = (svg: string) => svg.replace(/(fill|stroke)="rgba\(252,250,244,([.\d]+)\)"/g, 'style="$1:rgb(var(--art-ink) / $2)"');
+export const ART = Object.fromEntries(Object.entries(art).map(([k, a]) => [k, { ...a, svg: themed(a.svg) + HILLS }]));
 
 export const COURSE_SVG =
-	'<circle cx="240" cy="62" r="44" fill="rgba(255,230,180,.16)"/><circle cx="240" cy="62" r="22" fill="rgba(255,230,180,.6)"/><path d="M0,150 Q80,100 160,140 T320,120 L320,200 L0,200Z" fill="rgba(0,0,0,.22)"/><path d="M0,180 Q100,150 200,175 T320,165 L320,200 L0,200Z" fill="rgba(0,0,0,.25)"/>';
+	'<circle cx="240" cy="62" r="44" fill="rgba(255,230,180,.16)"/><circle cx="240" cy="62" r="22" fill="rgba(255,230,180,.6)"/><path d="M0,150 Q80,100 160,140 T320,120 L320,200 L0,200Z" style="fill:rgb(var(--art-hill) / .22)"/><path d="M0,180 Q100,150 200,175 T320,165 L320,200 L0,200Z" style="fill:rgb(var(--art-hill) / .25)"/>';
 
-export const gradient = ([a, b]: readonly string[]) => `background:linear-gradient(160deg,${a},${b})`;
+const soft = (c: string) => `color-mix(in srgb, ${c} var(--art-mix), var(--art-base))`;
+/** Pastel in the light theme, the deep original colours in the dark one (night: always deep). */
+export const gradient = ([a, b]: readonly string[], night = false) =>
+	night ? `background:linear-gradient(160deg,${a},${b})` : `background:linear-gradient(160deg,${soft(a)},${soft(b)})`;
 export const percent = (done: number, total: number) => (total ? Math.round((done / total) * 100) : 0);
 
 /** "Monday 30 November, 08:00" in Lisbon time. */

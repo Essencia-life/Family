@@ -41,6 +41,7 @@
 	--hill1: #a9b48e; --hill2: #7f8f67; --hill3: #677652;
 	--band-bg: #efe8d6; --band-solid: #efe8d6; --day-bg: #f7f3e8;
 	--hero-shade: 0; --fan-shade: 0.14;
+	--art-mix: 42%; --art-base: #f7f3e8; --art-ink: 44 58 43; --art-hill: 44 58 43; --thumb-scrim: rgba(44, 58, 43, 0.28);
 	--ring-fill: rgba(44, 58, 43, 0.06); --ring-track: rgba(44, 58, 43, 0.16); --ring-text: #2c3a2b;
 }
 /* Night: the original look, when the system prefers dark. */
@@ -60,12 +61,14 @@
 	--hero-card-bg: rgba(15, 22, 15, 0.45);
 	--hill1: #26392a; --hill2: #17261b; --hill3: #0f160f;
 	--band-bg: radial-gradient(ellipse 60% 80% at 50% 0%, rgba(232, 180, 85, 0.14), transparent 70%), #0b110c; --band-solid: #0b110c; --day-bg: #f3eedf;
+	--art-mix: 100%; --art-base: #000; --art-ink: 252 250 244; --art-hill: 0 0 0; --thumb-scrim: rgba(8, 12, 9, 0.6);
 	--ring-fill: rgba(8, 12, 9, 0.55); --ring-track: rgba(252, 250, 244, 0.2); --ring-text: #fcfaf4;
 }
 }
 /* A dark panel inside the light theme (e.g. the new moon card): everything in it uses the night colours. */
 .on-dark {
 	--bg: #0f160f; --fg: #fcfaf4; --ink: #efeadb; --soft: rgba(239, 234, 219, 0.68); --hi: #e8b455; --tint: 252 250 244;
+	--art-mix: 100%; --art-base: #000; --art-ink: 252 250 244; --art-hill: 0 0 0;
 	color: var(--ink);
 }
 
@@ -159,7 +162,7 @@ body::before {
 	.thumb.p { aspect-ratio: 3/4; }
 	.thumb > svg:first-child, .video > svg, .feature > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 	.thumb > svg:first-child { transition: transform 0.8s; }
-	.thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8, 12, 9, 0.6), transparent 55%); pointer-events: none; }
+	.thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--thumb-scrim), transparent 55%); pointer-events: none; }
 	.card { display: block; transition: transform 0.35s; }
 	.card:hover { transform: translateY(-5px); }
 	.card:hover .thumb > svg:first-child { transform: scale(1.1); }

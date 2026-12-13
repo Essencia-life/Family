@@ -46,7 +46,7 @@
 		</div>
 
 		{#if latest}
-			<a href="/practice/{latest.id}" class="feature card" style={gradient(art.colors)}>
+			<a href="/practice/{latest.id}" class="feature card on-dark" style={gradient(art.colors, true)}>
 				<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{@html art.svg}</svg>
 				<Cover thumbs={thumbnails(latest)} />
 				<span class="chip mb-3 self-start bg-black/50! text-stone! backdrop-blur-sm">New · Week {latest.week} · {latest.type}</span>
