@@ -4,7 +4,6 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import Bell from '#lib/components/Bell.svelte';
-	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
@@ -53,7 +52,6 @@
 					<a {href} class="nav-link hidden md:inline" aria-current={current(href)}>{label}</a>
 				{/each}
 				{#if data.maintainer}<a href="/admin" class="nav-link hidden md:inline" aria-current={current('/admin')}>Admin</a>{/if}
-				<ThemeToggle />
 				<Bell />
 				<button
 					popovertarget="menu"
@@ -78,7 +76,6 @@
 			<nav class="flex items-center gap-4 whitespace-nowrap md:gap-6">
 				<a href="/#pricing" class="nav-link hidden md:inline">Membership</a>
 				<a href="/login?callbackUrl=/" class="nav-link">Log in</a>
-				<ThemeToggle />
 				<a href="/#pricing" class="btn btn-amber btn-sm">Join<span class="hidden sm:inline"> the Family</span></a>
 			</nav>
 		{/if}
