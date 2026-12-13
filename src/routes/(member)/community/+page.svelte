@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { ART, THREAD_CATEGORIES } from '#lib/content.ts';
 	import { formatDay } from '#lib/moon.ts';
+	import AvatarStack from '#lib/components/AvatarStack.svelte';
 	import Moon from '#lib/components/Moon.svelte';
 	import PlayIcon from '#lib/components/PlayIcon.svelte';
 	import Thumb from '#lib/components/Thumb.svelte';
@@ -78,6 +79,14 @@
 					{/if}
 					<button class="btn btn-ghost" onclick={shareReflection}>Share your reflection</button>
 				</div>
+				{#if circles.coming.length}
+					<div class="mt-6">
+						<p class="muted mb-2 text-[0.82rem]">
+							{circles.going ? 'You and ' : ''}{circles.coming.length} {circles.going ? 'other ' : ''}{circles.coming.length === 1 ? 'member is' : 'members are'} coming
+						</p>
+						<AvatarStack members={circles.coming} />
+					</div>
+				{/if}
 				<p class="muted mt-6 text-[0.8rem]">Then: {circles.later.map(formatDay).join(' and ')}</p>
 			</div>
 			<div class="moonwrap flex justify-center"><Moon size={260} /></div>

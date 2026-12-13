@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { ART, formatSession } from '#lib/content.ts';
-	import Avatar from '#lib/components/Avatar.svelte';
+	import AvatarStack from '#lib/components/AvatarStack.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import { getPractice } from '#lib/remote/content.remote.ts';
 	import { setPractised } from '#lib/remote/progress.remote.ts';
@@ -32,10 +32,7 @@
 						<p class="muted mb-2 text-[0.82rem]">
 							{p.practised ? 'You and ' : ''}{practisedBy.length} {p.practised ? 'other ' : ''}{practisedBy.length === 1 ? 'member' : 'members'} practised this
 						</p>
-						<div class="flex flex-wrap gap-y-1.5 pr-3">
-							{#each practisedBy.slice(0, 14) as m (m.id)}<span class="-mr-3"><Avatar name={m.name} image={m.image} size={38} /></span>{/each}
-							{#if practisedBy.length > 14}<span class="muted ml-4 self-center text-[0.8rem]">+{practisedBy.length - 14}</span>{/if}
-						</div>
+						<AvatarStack members={practisedBy} />
 					</div>
 				{/if}
 			</div>

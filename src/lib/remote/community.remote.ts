@@ -6,17 +6,20 @@ import { nextNewMoons } from '#lib/moon.ts';
 import type { MemberProfile } from '#lib/members.ts';
 import { db, must } from '#lib/server/db.ts';
 import { isMaintainer, requireMember } from '#lib/server/guard.ts';
+import { visibleMembers } from '#lib/server/visible.ts';
 
 const text = (max: number) => v.pipe(v.string(), v.trim(), v.nonEmpty('Please write something'), v.maxLength(max));
 
 export const getCircles = query(async () => {
 	const member = await requireMember();
 	const [next, ...later] = nextNewMoons(3);
-	const [rsvp, theme] = await Promise.all([
+	const [rsvp, theme, others] = await Promise.all([
 		db.from('circle_rsvps').select('circle_on').eq('user_id', member.id).eq('circle_on', next).maybeSingle(),
-		db.from('moon_themes').select('theme, invitation, starts_at, join_url').eq('circle_on', next).maybeSingle()
+		db.from('moon_themes').select('theme, invitation, starts_at, join_url').eq('circle_on', next).maybeSingle(),
+		db.from('circle_rsvps').select('user_id').eq('circle_on', next).neq('user_id', member.id)
 	]);
-	return { next, later, going: !!must(rsvp), theme: must(theme) };
+	const coming = await visibleMembers(new Set(must(others).map((r) => r.user_id)), 'show_moon');
+	return { next, later, going: !!must(rsvp), theme: must(theme), coming };
 });
 
 /** Past new moon meetings that have a recording, newest first. */

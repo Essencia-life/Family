@@ -3,8 +3,8 @@ import { query } from '$app/server';
 import * as v from 'valibot';
 import { lisbonToday } from '#lib/content.ts';
 import { db, must } from '#lib/server/db.ts';
-import { firstName } from '#lib/members.ts';
-import { isMaintainer, requireMember } from '#lib/server/guard.ts';
+import { requireMember } from '#lib/server/guard.ts';
+import { visibleMembers } from '#lib/server/visible.ts';
 import { thumbnails } from '#lib/video.ts';
 
 const PRACTICE = 'id, week, type, title, teacher, minutes, description, video_provider, video_id, starts_at, published_on';
@@ -49,21 +49,6 @@ export const getLiveSessions = query(async () =>
 	(await getPractices()).filter((p) => p.planned).sort((a, b) => Date.parse(a.starts_at!) - Date.parse(b.starts_at!))
 );
 
-/** Other members who did this practice and let others see it (hidden members are neither listed nor counted). */
-async function practisedBy(practiceId: string, selfId: string) {
-	// shortcut: reads all users and profiles (Supabase caps a query at 1000 rows), like getMembers; narrow it when the community grows.
-	const [done, users, profiles] = await Promise.all([
-		db.from('practised').select('user_id').eq('practice_id', practiceId).neq('user_id', selfId),
-		db.schema('next_auth').from('users').select('id, name, email, image'),
-		db.from('profiles').select('user_id, show_in_overview, show_practices')
-	]);
-	const ids = new Set(must(done).map((r) => r.user_id));
-	const hidden = new Set(must(profiles).filter((p) => !p.show_in_overview || !p.show_practices).map((p) => p.user_id));
-	return must(users)
-		.filter((u) => ids.has(u.id) && !hidden.has(u.id) && !isMaintainer(u.email))
-		.map((u) => ({ id: u.id, name: firstName(u.name?.trim() || 'Member'), image: u.image }));
-}
-
 export const getPractice = query(v.pipe(v.string(), v.uuid()), async (id) => {
 	const member = await requireMember();
 	const all = await getPractices();
@@ -71,7 +56,10 @@ export const getPractice = query(v.pipe(v.string(), v.uuid()), async (id) => {
 	if (!practice) error(404, 'Practice not found');
 	const library = all.filter((p) => !p.upcoming);
 	const i = library.indexOf(practice);
-	return { practice, practisedBy: await practisedBy(id, member.id), newer: i < 0 ? null : (library[i - 1] ?? null), older: i < 0 ? null : (library[i + 1] ?? null) };
+	return { practice, practisedBy: await visibleMembers(
+			new Set(must(await db.from('practised').select('user_id').eq('practice_id', id).neq('user_id', member.id)).map((r) => r.user_id)),
+			'show_practices'
+		), newer: i < 0 ? null : (library[i - 1] ?? null), older: i < 0 ? null : (library[i + 1] ?? null) };
 });
 
 export const getCourses = query(async () => {
