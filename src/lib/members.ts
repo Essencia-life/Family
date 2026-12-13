@@ -7,6 +7,10 @@ export type MemberProfile = {
 	resident: boolean;
 	volunteered: boolean;
 	interests: string[];
+	/** Practices done, or null when the member keeps them private. */
+	practised: number | null;
+	/** Announced to come to the next new moon circle (false when not announced or private). */
+	coming: boolean;
 };
 
 export const INTERESTS = ['Permaculture', 'Yoga', 'Breathwork', 'Meditation', 'Community life', 'Healing'] as const;
@@ -28,5 +32,6 @@ export const GROUPINGS: Record<string, (m: MemberProfile) => string> = {
 	Country: (m) => countryName(m.country) || 'Not shared',
 	'Been here': (m) => (m.volunteered ? 'Volunteered at Essência' : 'Not yet visited'),
 	'Lives here': (m) => (m.resident ? 'Lives at Essência' : 'Lives elsewhere'),
-	Interest: (m) => m.interests[0] ?? 'Open to all'
+	Interest: (m) => m.interests[0] ?? 'Open to all',
+	'Next new moon': (m) => (m.coming ? 'Coming to the new moon' : 'Not announced')
 };

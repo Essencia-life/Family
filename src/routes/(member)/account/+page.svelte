@@ -12,7 +12,9 @@
 		if (seeded) return;
 		seeded = true;
 		const p = account.profile;
-		updateProfile.fields.set({ country: p?.country ?? '', resident: p?.resident ?? false, volunteered: p?.volunteered ?? false, interests: (p?.interests ?? []) as (typeof INTERESTS)[number][] });
+		updateProfile.fields.set({ country: p?.country ?? '', resident: p?.resident ?? false, volunteered: p?.volunteered ?? false, interests: (p?.interests ?? []) as (typeof INTERESTS)[number][],
+			// Everything is visible until a member switches it off.
+			show_in_overview: p?.show_in_overview ?? true, show_practices: p?.show_practices ?? true, show_moon: p?.show_moon ?? true });
 	});
 	const renews = $derived(m?.renews_on && new Date(m.renews_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
 </script>
@@ -81,6 +83,14 @@
 						{#each INTERESTS as i (i)}
 							<label class="flex items-center gap-2"><input {...updateProfile.fields.interests.as('checkbox', i)} /> {i}</label>
 						{/each}
+					</div>
+				</fieldset>
+				<fieldset>
+					<legend class="mb-2">What other members can see</legend>
+					<div class="flex flex-col gap-2">
+						<label class="flex items-center gap-2"><input {...updateProfile.fields.show_in_overview.as('checkbox')} /> Show me in the members overview</label>
+						<label class="flex items-center gap-2"><input {...updateProfile.fields.show_practices.as('checkbox')} /> Show how many practices I have done</label>
+						<label class="flex items-center gap-2"><input {...updateProfile.fields.show_moon.as('checkbox')} /> Show when I announce I am coming to a new moon circle</label>
 					</div>
 				</fieldset>
 			</div>

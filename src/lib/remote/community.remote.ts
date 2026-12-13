@@ -87,13 +87,19 @@ export const replyToThread = form(
 export const getMembers = query(async (): Promise<MemberProfile[]> => {
 	await requireMember();
 	// shortcut: reads everyone in one go (Supabase caps a query at 1000 rows); page it when the community outgrows that.
-	const [users, profiles] = await Promise.all([
+	const [users, profiles, practised, rsvps] = await Promise.all([
 		db.schema('next_auth').from('users').select('id, name, email, image'),
-		db.from('profiles').select('user_id, country, resident, volunteered, interests')
+		db.from('profiles').select('user_id, country, resident, volunteered, interests, show_in_overview, show_practices, show_moon'),
+		db.from('practised').select('user_id'),
+		db.from('circle_rsvps').select('user_id').eq('circle_on', nextNewMoons(1)[0])
 	]);
 	const byUser = new Map(must(profiles).map((p) => [p.user_id, p]));
+	const done = new Map<string, number>();
+	for (const { user_id } of must(practised)) done.set(user_id, (done.get(user_id) ?? 0) + 1);
+	const coming = new Set(must(rsvps).map((r) => r.user_id));
 	return must(users)
 		.filter((u) => !isMaintainer(u.email)) // the team's own accounts are test users and admins
+		.filter((u) => byUser.get(u.id)?.show_in_overview !== false)
 		.map((u) => {
 			const p = byUser.get(u.id);
 			return {
@@ -103,7 +109,10 @@ export const getMembers = query(async (): Promise<MemberProfile[]> => {
 				country: p?.country ?? '',
 				resident: p?.resident ?? false,
 				volunteered: p?.volunteered ?? false,
-				interests: p?.interests ?? []
+				interests: p?.interests ?? [],
+				// Private settings are applied here, so hidden data never reaches the browser.
+				practised: p?.show_practices === false ? null : (done.get(u.id) ?? 0),
+				coming: p?.show_moon !== false && coming.has(u.id)
 			};
 		});
 });

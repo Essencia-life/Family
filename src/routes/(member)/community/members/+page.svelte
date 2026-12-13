@@ -66,7 +66,8 @@
 	$effect(() => () => sim.stop());
 
 	const hue = (name: string) => `a${[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 5}`;
-	const tags = (m: MemberProfile) => [m.resident && 'Lives at Essência', m.volunteered && 'Volunteered here', ...m.interests].filter(Boolean);
+	const tags = (m: MemberProfile) =>
+		[m.resident && 'Lives at Essência', m.volunteered && 'Volunteered here', m.coming && 'Coming to the new moon', !!m.practised && `${m.practised} practice${m.practised > 1 ? 's' : ''} done`, ...m.interests].filter(Boolean);
 </script>
 
 <div class="py-10">
