@@ -4,6 +4,7 @@ import * as v from 'valibot';
 import { lisbonToday } from '#lib/content.ts';
 import { db, must } from '#lib/server/db.ts';
 import { requireMember } from '#lib/server/guard.ts';
+import { visibleMembers } from '#lib/server/visible.ts';
 import { thumbnails } from '#lib/video.ts';
 
 const PRACTICE = 'id, week, type, title, teacher, minutes, description, video_provider, video_id, starts_at, published_on';
@@ -40,7 +41,7 @@ export const getPractices = query(async () => {
 	return must(practices).map((p) => ({ ...p, practised: done.has(p.id), planned: planned(p), upcoming: planned(p) || p.published_on > today }));
 });
 
-/** The library: uploaded practices and the recordings of past live streams. */
+/** The library: uploaded practices. */
 export const getLibrary = query(async () => (await getPractices()).filter((p) => !p.upcoming));
 
 /** Planned live streams (including one running now), soonest first. */
@@ -49,12 +50,16 @@ export const getLiveSessions = query(async () =>
 );
 
 export const getPractice = query(v.pipe(v.string(), v.uuid()), async (id) => {
+	const member = await requireMember();
 	const all = await getPractices();
 	const practice = all.find((p) => p.id === id);
 	if (!practice) error(404, 'Practice not found');
 	const library = all.filter((p) => !p.upcoming);
 	const i = library.indexOf(practice);
-	return { practice, newer: i < 0 ? null : (library[i - 1] ?? null), older: i < 0 ? null : (library[i + 1] ?? null) };
+	return { practice, practisedBy: await visibleMembers(
+			new Set(must(await db.from('practised').select('user_id').eq('practice_id', id).neq('user_id', member.id)).map((r) => r.user_id)),
+			'show_practices'
+		), newer: i < 0 ? null : (library[i - 1] ?? null), older: i < 0 ? null : (library[i + 1] ?? null) };
 });
 
 export const getCourses = query(async () => {
@@ -97,20 +102,4 @@ export const getCourse = query(v.string(), async (slug) => {
 	);
 	const done = new Set(progress.map((p) => p.lesson_id));
 	return { ...course, lessons: course.lessons.map((l) => ({ ...l, done: done.has(l.id) })) };
-});
-
-export const getRecordings = query(async () => {
-	await requireMember();
-	return must(
-		await db
-			.from('recordings')
-			.select('slug, title, recorded_on, minutes, description, video_provider, video_id')
-			.order('recorded_on', { ascending: false })
-	);
-});
-
-export const getRecording = query(v.string(), async (slug) => {
-	const recording = (await getRecordings()).find((r) => r.slug === slug);
-	if (!recording) error(404, 'Recording not found');
-	return recording;
 });

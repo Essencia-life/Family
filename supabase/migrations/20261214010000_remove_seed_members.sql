@@ -1,0 +1,9 @@
+-- The five placeholder members from the seed and their example posts (deleted with them).
+delete from next_auth.users
+where id in (
+  '00000000-0000-0000-0000-000000000001',
+  '00000000-0000-0000-0000-000000000002',
+  '00000000-0000-0000-0000-000000000003',
+  '00000000-0000-0000-0000-000000000004',
+  '00000000-0000-0000-0000-000000000005'
+);

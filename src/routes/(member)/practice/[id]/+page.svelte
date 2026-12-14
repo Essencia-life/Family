@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { ART, formatSession } from '#lib/content.ts';
+	import AvatarStack from '#lib/components/AvatarStack.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import { getPractice } from '#lib/remote/content.remote.ts';
 	import { setPractised } from '#lib/remote/progress.remote.ts';
 
-	const { practice: p, older, newer } = $derived(await getPractice(page.params.id!));
+	const { practice: p, practisedBy, older, newer } = $derived(await getPractice(page.params.id!));
 	const art = $derived(ART[p.type] ?? ART.Yoga);
 </script>
 
@@ -26,6 +27,14 @@
 				>
 					{p.practised ? '✓ Practised' : 'Mark as practised'}
 				</button>
+				{#if practisedBy.total}
+					<div class="mt-6">
+						<p class="muted mb-2 text-[0.82rem]">
+							{p.practised ? 'You and ' : ''}{practisedBy.total} {p.practised ? 'other ' : ''}{practisedBy.total === 1 ? 'member' : 'members'} practised this
+						</p>
+						<AvatarStack members={practisedBy.shown} />
+					</div>
+				{/if}
 			</div>
 			<div class="glass self-start">
 				<p class="display mb-3 text-xl">Before you start</p>

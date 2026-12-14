@@ -28,28 +28,6 @@ join (values
 ) as t(slug, titles) on t.slug = c.slug
 cross join lateral unnest(t.titles) with ordinality as l(title, ord);
 
-insert into public.recordings (slug, title, recorded_on, minutes, description) values
-  ('trust-and-transparency', 'ZEGG Forum: Trust and Transparency', '2026-11-12', 94, 'A recorded ZEGG Forum round from our community. See how the Forum works and what it brings to the surface.'),
-  ('money-and-belonging',    'ZEGG Forum: Money and Belonging',    '2026-10-15', 88, 'A recorded ZEGG Forum round on what money means to us and how we share it.'),
-  ('arriving',               'ZEGG Forum: Arriving',               '2026-09-17', 76, 'A recorded ZEGG Forum round for newcomers: an introduction through practice.');
-
--- Placeholder members so the example threads have authors.
-insert into next_auth.users (id, name, email) values
-  ('00000000-0000-0000-0000-000000000001', 'Freya', 'freya@example.com'),
-  ('00000000-0000-0000-0000-000000000002', 'Tomás', 'tomas@example.com'),
-  ('00000000-0000-0000-0000-000000000003', 'Kaï',   'kai@example.com'),
-  ('00000000-0000-0000-0000-000000000004', 'Sana',  'sana@example.com'),
-  ('00000000-0000-0000-0000-000000000005', 'Mara',  'mara@example.com');
-
-insert into public.threads (id, category, title, body, author_id, author_name, created_at) values
-  ('10000000-0000-0000-0000-000000000001', 'Permaculture', 'Best cover crop for heavy clay?', 'Our soil is very clayey and we want to start green manure this winter. What has worked for you?', '00000000-0000-0000-0000-000000000001', 'Freya', now() - interval '3 days'),
-  ('10000000-0000-0000-0000-000000000002', 'Community life', 'How do you hold a check-in circle?', 'We want to begin our weekly meeting with a short check-in. Any structure that keeps it short and honest?', '00000000-0000-0000-0000-000000000003', 'Kaï', now() - interval '2 days'),
-  ('10000000-0000-0000-0000-000000000003', 'Practice', 'Short version of the morning flow?', 'Some mornings I only have ten minutes. Which part of the practice would you keep?', '00000000-0000-0000-0000-000000000004', 'Sana', now() - interval '1 day');
-
-insert into public.replies (thread_id, author_id, author_name, body) values
-  ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 'Tomás', 'Field beans and phacelia did well for us. Chop and drop in spring.'),
-  ('10000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000005', 'Mara', 'The first five minutes and the final rest. That is the heart of it.');
-
 -- Membership plan (20 Nov 2026). Placeholder creators, links and themes to replace.
 update public.courses set creator = 'Essência', creator_url = 'https://essencia.life' where creator is null;
 

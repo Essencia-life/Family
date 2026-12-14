@@ -56,7 +56,8 @@
 				<button
 					popovertarget="menu"
 					class="orb flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full font-display text-[0.8rem] font-bold text-[#241a08]"
-					aria-label="Menu">{(user.name || user.email || '?')[0].toUpperCase()}</button
+					aria-label="Menu"
+					>{#if data.avatar}<img src={data.avatar} alt="" class="h-full w-full rounded-full object-cover" />{:else}{(user.name || user.email || '?')[0].toUpperCase()}{/if}</button
 				>
 			</nav>
 			<!-- On phones the menu holds the whole navigation; on desktop only account and logout. -->

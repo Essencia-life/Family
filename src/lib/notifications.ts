@@ -2,7 +2,6 @@
 export type News = {
 	practices: { title: string }[];
 	courses: { title: string }[];
-	recordings: { title: string }[];
 	/** New posts by other members. */
 	threads: unknown[];
 	/** Replies by others to the member's own posts. */
@@ -27,7 +26,6 @@ export function groupNews(news: News): NewsItem[] {
 	};
 	one('practices', news.practices, 'morning practice', '/practice');
 	one('courses', news.courses, 'course', '/courses');
-	one('recordings', news.recordings, 'recording', '/community');
 	if (news.threads.length)
 		items.push({ key: 'threads', text: `${plural(news.threads.length, 'post')} in the exchange`, href: '/community#exchange', count: news.threads.length });
 	return items;

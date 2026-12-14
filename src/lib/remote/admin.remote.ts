@@ -3,7 +3,8 @@ import { command, form, query } from '$app/server';
 import * as v from 'valibot';
 import { parseRow, RESOURCES } from '#lib/admin.ts';
 import { db, must } from '#lib/server/db.ts';
-import { requireMaintainer } from '#lib/server/guard.ts';
+import { avatarUrl } from '#lib/members.ts';
+import { isMaintainer, requireMaintainer } from '#lib/server/guard.ts';
 import { getThreads } from './community.remote.ts';
 
 const table = v.picklist(Object.keys(RESOURCES));
@@ -80,4 +81,18 @@ export const deletePost = command(v.object({ kind: v.picklist(['threads', 'repli
 	await requireMaintainer();
 	must(await db.from(kind).delete().eq('id', id));
 	await getThreads().refresh();
+});
+
+/** Every account, unfiltered: team accounts and members who hid themselves included. */
+export const getAllMembers = query(async () => {
+	await requireMaintainer();
+	// shortcut: reads everyone in one go (Supabase caps a query at 1000 rows); page it when the community outgrows that.
+	const [users, profiles] = await Promise.all([
+		db.schema('next_auth').from('users').select('id, name, email, image'),
+		db.from('profiles').select('user_id, country, visited, interests, show_in_overview, show_practices, show_moon')
+	]);
+	const byUser = new Map(must(profiles).map((p) => [p.user_id, p]));
+	return must(users)
+		.map((u) => ({ ...u, image: avatarUrl(u.id, u.image), team: isMaintainer(u.email), profile: byUser.get(u.id) }))
+		.sort((a, b) => (a.name ?? a.email ?? '').localeCompare(b.name ?? b.email ?? ''));
 });

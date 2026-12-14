@@ -12,13 +12,12 @@ export const getNotifications = query(async () => {
 	const now = Date.now();
 	const from = new Date(now).toISOString();
 	const to = new Date(now + 3600e3).toISOString();
-	const [live, moon, practices, courses, recordings, threads, replies] = await Promise.all([
+	const [live, moon, practices, courses, threads, replies] = await Promise.all([
 		db.from('practices').select('id, title, starts_at').gte('starts_at', from).lte('starts_at', to).order('starts_at').limit(1).maybeSingle(),
 		db.from('moon_themes').select('theme, starts_at').gte('starts_at', from).lte('starts_at', to).limit(1).maybeSingle(),
 		// A practice counts as new once its publish date (and, for a live stream, its start) has come, not when it was entered.
 		db.from('practices').select('title, starts_at, published_on').or(`created_at.gt.${since},starts_at.gt.${since},published_on.gt.${lisbonToday(Date.parse(since))}`),
 		db.from('courses').select('title').gt('created_at', since),
-		db.from('recordings').select('title').gt('created_at', since),
 		db.from('threads').select('id').gt('created_at', since).neq('author_id', member.id),
 		db
 			.from('replies')
@@ -30,7 +29,6 @@ export const getNotifications = query(async () => {
 	const items = groupNews({
 		practices: must(practices).filter((p) => p.published_on <= lisbonToday(now) && (!p.starts_at || Date.parse(p.starts_at) <= now)),
 		courses: must(courses),
-		recordings: must(recordings),
 		threads: must(threads),
 		replies: must(replies).map(({ threads, ...r }) => ({ ...r, title: (threads as unknown as { title: string }).title }))
 	});

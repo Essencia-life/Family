@@ -8,5 +8,6 @@
 	{#each Object.entries(RESOURCES).filter(([, r]) => !r.parent) as [name, r] (name)}
 		<a href="/admin/{name}" class="glass card display text-xl">{r.label}</a>
 	{/each}
+	<a href="/admin/members" class="glass card display text-xl">Members</a>
 	<a href="/admin/exchange" class="glass card display text-xl">Exchange</a>
 </div>

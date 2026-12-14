@@ -88,20 +88,6 @@ export const RESOURCES: Record<string, Resource> = {
 			...VIDEO
 		]
 	},
-	recordings: {
-		label: 'Forum recordings',
-		key: 'slug',
-		columns: ['recorded_on', 'title', 'minutes'],
-		order: [{ column: 'recorded_on', ascending: false }],
-		fields: [
-			{ name: 'slug', label: 'Slug', type: 'text', required: true, hint: 'Part of the URL. Cannot change later.' },
-			{ name: 'title', label: 'Title', type: 'text', required: true },
-			{ name: 'recorded_on', label: 'Recorded on', type: 'date', required: true },
-			{ name: 'minutes', label: 'Minutes', type: 'number', required: true },
-			{ name: 'description', label: 'Description', type: 'textarea' },
-			...VIDEO
-		]
-	},
 	moon_themes: {
 		label: 'New moon meetings',
 		key: 'circle_on',
