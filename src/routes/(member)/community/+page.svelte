@@ -165,7 +165,7 @@
 			</form>
 		{:else}
 			<button class="glass compose mb-4" onclick={() => (writing = true)}>
-				<span class="av {hue(me)}">{me[0]}</span>
+				<span class="av {hue(me)}">{#if page.data.avatar}<img src={page.data.avatar} alt="" />{:else}{me[0]}{/if}</span>
 				<span class="flex-1 text-left font-accent text-[1.2rem] text-ink/50 italic">What is on your mind today?</span>
 				<span class="btn btn-amber btn-sm">Share</span>
 			</button>
@@ -178,7 +178,7 @@
 				<details class="glass post">
 					<summary class="flex flex-col gap-3">
 						<span class="flex items-center gap-3">
-							<span class="av {hue(t.author_name)}">{t.author_name[0]}</span>
+							<span class="av {hue(t.author_name)}">{#if t.author_image}<img src={t.author_image} alt="" />{:else}{t.author_name[0]}{/if}</span>
 							<span class="flex flex-col">
 								<b class="display text-[0.95rem] text-fg">{t.author_name}</b>
 								<span class="muted text-[0.72rem]">{ago(t.created_at)}</span>
@@ -190,8 +190,8 @@
 						<span class="last mt-auto flex items-center gap-3 text-[0.78rem]">
 							{#if last}
 								<span class="flex">
-									{#each [...new Set(t.replies.map((r) => r.author_name))].slice(0, 3) as name (name)}
-										<span class="av sm {hue(name)}">{name[0]}</span>
+									{#each [...new Map(t.replies.map((r) => [r.author_name, r])).values()].slice(0, 3) as r (r.author_name)}
+										<span class="av sm {hue(r.author_name)}">{#if r.author_image}<img src={r.author_image} alt="" />{:else}{r.author_name[0]}{/if}</span>
 									{/each}
 								</span>
 								<span class="muted line-clamp-1">
@@ -241,6 +241,7 @@
 	.post[open] { grid-column: 1 / -1; }
 	.post:not([open]) .excerpt { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 	.av { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 0.8rem var(--font-display); color: #241a08; border: 2px solid var(--bg); text-transform: uppercase; }
+	.av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 	.av.sm { width: 26px; height: 26px; font-size: 0.65rem; margin-left: -8px; }
 	.av.sm:first-child { margin-left: 0; }
 	.a0 { background: #e8b455; } .a1 { background: #9fb38a; } .a2 { background: #8fb6c2; } .a3 { background: #d9a68a; } .a4 { background: #c9b8e0; }

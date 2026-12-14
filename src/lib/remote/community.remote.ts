@@ -54,13 +54,22 @@ export const setGoing = command(v.boolean(), async (going) => {
 
 export const getThreads = query(async () => {
 	await requireMember();
-	return must(
+	const threads = must(
 		await db
 			.from('threads')
-			.select('id, category, title, body, author_name, created_at, replies(id, author_name, body, created_at)')
+			.select('id, category, title, body, author_id, author_name, created_at, replies(id, author_id, author_name, body, created_at)')
 			.order('created_at', { ascending: false })
 			.order('created_at', { referencedTable: 'replies' })
 	);
+	// Authors show their own photo whatever their visibility settings: their name is on the post anyway.
+	const ids = [...new Set(threads.flatMap((t) => [t.author_id, ...t.replies.map((r) => r.author_id)]))];
+	const users = must(await db.schema('next_auth').from('users').select('id, image').in('id', ids));
+	const photo = new Map(users.map((u) => [u.id, avatarUrl(u.id, u.image)]));
+	return threads.map((t) => ({
+		...t,
+		author_image: photo.get(t.author_id) ?? null,
+		replies: t.replies.map((r) => ({ ...r, author_image: photo.get(r.author_id) ?? null }))
+	}));
 });
 
 export const createThread = form(
