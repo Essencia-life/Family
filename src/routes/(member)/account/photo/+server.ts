@@ -1,10 +1,11 @@
 import { error, json } from '@sveltejs/kit';
+import { sniffPhoto, PHOTO_TYPES } from '#lib/image.ts';
 import { isUpload } from '#lib/members.ts';
 import { db, must } from '#lib/server/db.ts';
 import { requireMember } from '#lib/server/guard.ts';
 import type { RequestHandler } from './$types';
 
-// The browser crops and shrinks the photo to a 512 px JPEG first (see PhotoUpload.svelte); this only accepts that result.
+// The browser crops and shrinks the photo to a 512 px WebP (or JPEG) first (see PhotoUpload.svelte); this only accepts that result.
 // It goes into the private `avatars` bucket (created in the profiles migration); users.image holds its key.
 const MAX_BYTES = 300_000;
 const avatars = () => db.storage.from('avatars');
@@ -20,10 +21,10 @@ export const POST: RequestHandler = async ({ request }) => {
 	const member = await requireMember();
 	const file = (await request.formData()).get('photo');
 	if (!(file instanceof File) || file.size > MAX_BYTES) error(400, 'Please send the cropped photo');
-	const head = new Uint8Array(await file.slice(0, 3).arrayBuffer());
-	if (head[0] !== 0xff || head[1] !== 0xd8 || head[2] !== 0xff) error(400, 'The photo must be a JPEG');
-	const key = `${member.id}/${Date.now()}.jpg`; // a new key per upload, so browsers never show the old photo from cache
-	const { error: failed } = await avatars().upload(key, file, { contentType: 'image/jpeg' });
+	const type = sniffPhoto(new Uint8Array(await file.slice(0, 12).arrayBuffer()));
+	if (!type) error(400, 'The photo must be a WebP or JPEG');
+	const key = `${member.id}/${Date.now()}.${type}`; // a new key per upload, so browsers never show the old photo from cache
+	const { error: failed } = await avatars().upload(key, file, { contentType: PHOTO_TYPES[type] });
 	if (failed) throw failed;
 	await setImage(member.id, key);
 	return json({ ok: true });

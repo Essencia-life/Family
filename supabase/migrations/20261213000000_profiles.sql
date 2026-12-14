@@ -37,5 +37,5 @@ on conflict (user_id) do update set onboarded_at = coalesce(public.profiles.onbo
 
 -- Private bucket for member photos. Only the server (service role) reads and writes it, via /avatar and /account/photo.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('avatars', 'avatars', false, 300000, array['image/jpeg'])
-on conflict (id) do nothing;
+values ('avatars', 'avatars', false, 300000, array['image/webp', 'image/jpeg'])
+on conflict (id) do update set allowed_mime_types = excluded.allowed_mime_types;

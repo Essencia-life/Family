@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import * as v from 'valibot';
+import { PHOTO_TYPES } from '#lib/image.ts';
 import { isUpload } from '#lib/members.ts';
 import { db, must } from '#lib/server/db.ts';
 import { requireMember } from '#lib/server/guard.ts';
@@ -15,6 +16,6 @@ export const GET: RequestHandler = async ({ params }) => {
 	if (failed || !data) error(404, 'No photo');
 	// The URL carries the key (`?v=`), which is new for every upload, so a day in the browser's own cache is safe. `private`: never in a shared cache.
 	return new Response(data.stream(), {
-		headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff' }
+		headers: { 'Content-Type': PHOTO_TYPES[image.endsWith('.webp') ? 'webp' : 'jpg'], 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff' }
 	});
 };
