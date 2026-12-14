@@ -13,10 +13,11 @@
 		if (seeded) return;
 		seeded = true;
 		const p = account.profile;
-		updateProfile.fields.set({ country: p?.country ?? '', visited: p?.visited ?? '', interests: (p?.interests ?? []) as (typeof INTERESTS)[number][],
+		updateProfile.fields.set({ lives_in: p?.country ?? '', visited: p?.visited ?? '', interests: (p?.interests ?? []) as (typeof INTERESTS)[number][],
 			// Everything is visible until a member switches it off.
 			show_in_overview: p?.show_in_overview ?? true, show_practices: p?.show_practices ?? true, show_moon: p?.show_moon ?? true });
 	});
+	const sortedCountries = [...COUNTRIES].sort((a, b) => countryName(a).localeCompare(countryName(b)));
 	const renews = $derived(m?.renews_on && new Date(m.renews_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
 </script>
 
@@ -68,15 +69,21 @@
 			<PhotoUpload image={account.image} name={account.name} onchange={() => getAccount().refresh()} />
 		</div>
 
-		<form class="glass mb-5" {...updateProfile}>
+		<!-- Without this callback Kit resets the form after a save, which would blank what was just saved. -->
+		<form
+			class="glass mb-5"
+			{...updateProfile.enhance(async ({ submit }) => {
+				await submit();
+			})}
+		>
 			<p class="display mb-1 text-xl">About you</p>
 			<p class="muted mb-3 text-[0.85rem]">Shown to other members in the members overview.</p>
 			<div class="flex flex-col gap-4 text-[0.85rem]">
 				<label class="flex flex-col gap-1">
 					Where do you live?
-					<select class="field" {...updateProfile.fields.country.as('select')}>
+					<select class="field" autocomplete="off" {...updateProfile.fields.lives_in.as('select')}>
 						<option value="">Prefer not to say</option>
-						{#each [...COUNTRIES].sort((a, b) => countryName(a).localeCompare(countryName(b))) as c (c)}<option value={c}>{countryName(c)}</option>{/each}
+						{#each sortedCountries as c (c)}<option value={c}>{countryName(c)}</option>{/each}
 					</select>
 				</label>
 				<label class="flex flex-col gap-1">

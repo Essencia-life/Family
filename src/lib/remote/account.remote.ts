@@ -31,16 +31,17 @@ export const updateName = form(
 
 export const updateProfile = form(
 	v.object({
-		country: v.picklist(['', ...COUNTRIES]),
+		// Not called `country`: browsers recognise that name and autofill their saved address into it.
+		lives_in: v.picklist(['', ...COUNTRIES]),
 		visited: v.picklist(['', ...Object.keys(VISITS)]),
 		interests: v.optional(v.array(v.picklist(INTERESTS)), []),
 		show_in_overview: v.optional(v.boolean(), false),
 		show_practices: v.optional(v.boolean(), false),
 		show_moon: v.optional(v.boolean(), false)
 	}),
-	async ({ country, visited, ...rest }) => {
+	async ({ lives_in, visited, ...rest }) => {
 		const member = await requireMember();
-		must(await db.from('profiles').upsert({ user_id: member.id, country: country || null, visited: visited || null, ...rest }));
+		must(await db.from('profiles').upsert({ user_id: member.id, country: lives_in || null, visited: visited || null, ...rest }));
 		await getAccount().refresh();
 		return { saved: true };
 	}
