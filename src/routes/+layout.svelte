@@ -92,10 +92,10 @@
 	.menu {
 		/* Right edge lines up with the avatar inside the 1120px wrap. */
 		position: fixed; inset: 4.5rem max(1rem, calc((100vw - 1120px) / 2 + 1.5rem)) auto auto; margin: 0; width: 13rem; padding: 0.5rem;
-		color: var(--color-ink); background: rgba(15, 22, 15, 0.92); backdrop-filter: blur(16px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+		color: var(--ink); background: var(--pop-bg); backdrop-filter: blur(16px); box-shadow: var(--shadow-pop);
 	}
 	.item { padding: 0.6rem 0.8rem; border-radius: 10px; font-size: 0.92rem; transition: background 0.2s; }
-	.item:hover { background: rgba(252, 250, 244, 0.07); color: var(--color-stone); }
-	.item[aria-current='page'] { color: var(--color-glow); }
-	hr { margin: 0.4rem 0.8rem; border-color: rgba(252, 250, 244, 0.12); }
+	.item:hover { background: rgb(var(--tint) / 0.07); color: var(--fg); }
+	.item[aria-current='page'] { color: var(--hi); }
+	hr { margin: 0.4rem 0.8rem; border-color: rgb(var(--tint) / 0.12); }
 </style>

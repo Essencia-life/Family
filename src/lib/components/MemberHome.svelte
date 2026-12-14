@@ -46,7 +46,7 @@
 		</div>
 
 		{#if latest}
-			<a href="/practice/{latest.id}" class="feature card" style={gradient(art.colors)}>
+			<a href="/practice/{latest.id}" class="feature card on-dark" style={gradient(art.colors, true)}>
 				<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{@html art.svg}</svg>
 				<Cover thumbs={thumbnails(latest)} />
 				<span class="chip mb-3 self-start bg-black/50! text-stone! backdrop-blur-sm">New · Week {latest.week} · {latest.type}</span>
@@ -59,7 +59,7 @@
 		<div class="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
 			{#if nextLive}
 				<a href="/practice/{nextLive.id}" class="glass card flex! items-center gap-5">
-					<span class="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-full bg-stone text-forest"><PlayIcon size={22} /></span>
+					<span class="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-full bg-fg text-bg"><PlayIcon size={22} /></span>
 					<span>
 						<span class="meta mt-0! block">Next live practice</span>
 						<span class="display block text-xl">{formatSession(nextLive.starts_at!)}</span>
@@ -72,7 +72,7 @@
 				<span>
 					<span class="meta mt-0! block">New moon check-in</span>
 					<span class="display block text-xl">{formatDay(circles.next)}</span>
-					<span class="font-accent text-[1.1rem] text-glow italic">{inDays(daysTo(circles.next))}{circles.theme ? ` · ${circles.theme.theme}` : ''}</span>
+					<span class="font-accent text-[1.1rem] text-hi italic">{inDays(daysTo(circles.next))}{circles.theme ? ` · ${circles.theme.theme}` : ''}</span>
 				</span>
 			</a>
 			<div class="glass flex items-center gap-5">

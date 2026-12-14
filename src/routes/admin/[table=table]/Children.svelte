@@ -26,7 +26,7 @@
 						{#each r.columns.filter((c) => c !== 'position') as column (column)}
 							<td class="py-1.5 pr-4">
 								{#if column === 'title'}
-									<a href="/admin/{table}/{encodeURIComponent(key)}" class="text-stone underline">{i + 1}. {cell(column, row[column]) || '(empty)'}</a>
+									<a href="/admin/{table}/{encodeURIComponent(key)}" class="text-fg underline">{i + 1}. {cell(column, row[column]) || '(empty)'}</a>
 								{:else}
 									<span class="muted max-sm:hidden">{cell(column, row[column])}</span>
 								{/if}
@@ -35,7 +35,7 @@
 						<td class="py-1.5 text-right whitespace-nowrap">
 							<button class="px-1 disabled:opacity-30" aria-label="Move up" disabled={i === 0} onclick={() => moveRow({ table, key, by: -1 })}>↑</button>
 							<button class="px-1 disabled:opacity-30" aria-label="Move down" disabled={i === rows.length - 1} onclick={() => moveRow({ table, key, by: 1 })}>↓</button>
-							<button class="ml-2 text-glow underline" onclick={() => remove(key)}>Delete</button>
+							<button class="ml-2 text-hi underline" onclick={() => remove(key)}>Delete</button>
 						</td>
 					</tr>
 				{/each}
