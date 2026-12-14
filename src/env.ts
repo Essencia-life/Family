@@ -13,6 +13,5 @@ export const variables = defineEnvVars({
 		schema: (value) => (value || 'essencia.life,essencia.family').split(',').map((d) => d.trim().toLowerCase()).filter(Boolean),
 		description: 'Comma-separated email domains whose accounts get the admin back-office. Default: essencia.life,essencia.family'
 	},
-	BLOB_READ_WRITE_TOKEN: { schema: optional, description: 'Vercel Blob token for member photos (a private store). Set automatically when a Blob store is connected to the Vercel project.' },
 	AUTH_EMAIL_FROM: { schema: optional, description: 'Sender address for magic links, e.g. "Essência Family <family@essencia.life>"' }
 });

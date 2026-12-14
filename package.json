@@ -39,7 +39,6 @@
 		"@auth/supabase-adapter": "^1.11.3",
 		"@auth/sveltekit": "^1.11.3",
 		"@supabase/supabase-js": "^2.119.2",
-		"@vercel/blob": "^2.9.0",
 		"d3-force": "^3.0.1",
 		"valibot": "^1.5.0"
 	}

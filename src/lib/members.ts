@@ -32,18 +32,11 @@ export const COUNTRIES = [
 const regions = new Intl.DisplayNames('en', { type: 'region' });
 export const countryName = (code: string) => (code ? (regions.of(code) ?? code) : '');
 
-/** Photos in our Blob store. Anything else (the photo Google adds at login, say) is not a photo the member chose here. */
-export const isBlobUrl = (url?: string | null): url is string => {
-	try {
-		return !!url && new URL(url).hostname.endsWith('.blob.vercel-storage.com');
-	} catch {
-		return false;
-	}
-};
+/** An uploaded photo is a storage key. Anything else (the photo Google adds at login, say) is a URL the member did not choose here. */
+export const isUpload = (image?: string | null): image is string => !!image && !/^https?:\/\//.test(image);
 
-/** Where the browser loads a member's photo: only uploaded photos, through /avatar (members only). The `v` busts the cache on a new photo. */
-export const avatarUrl = (id: string, image?: string | null) =>
-	isBlobUrl(image) ? `/avatar/${id}?v=${encodeURIComponent(new URL(image).pathname.slice(1))}` : null;
+/** Where the browser loads a member's photo: only uploaded photos, through /avatar (members only). The key in `v` is new for every upload, so caches never show an old photo. */
+export const avatarUrl = (id: string, image?: string | null) => (isUpload(image) ? `/avatar/${id}?v=${encodeURIComponent(image)}` : null);
 
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
 

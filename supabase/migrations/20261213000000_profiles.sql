@@ -1,5 +1,5 @@
 -- Member profiles: what is shown in the members overview, what other members may see, and the one-time welcome.
--- The photo lives in next_auth.users.image (a Vercel Blob URL). Safe to run on a fresh database and on one that
+-- The photo is a file in the private `avatars` storage bucket; next_auth.users.image holds its key. Safe to run on a fresh database and on one that
 -- already has an earlier version of this table.
 create table if not exists public.profiles (
   user_id uuid primary key references next_auth.users (id) on delete cascade,
@@ -34,3 +34,8 @@ alter table public.profiles drop column if exists resident, drop column if exist
 insert into public.profiles (user_id, onboarded_at)
 select id, now() from next_auth.users
 on conflict (user_id) do update set onboarded_at = coalesce(public.profiles.onboarded_at, now());
+
+-- Private bucket for member photos. Only the server (service role) reads and writes it, via /avatar and /account/photo.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', false, 300000, array['image/jpeg'])
+on conflict (id) do nothing;
