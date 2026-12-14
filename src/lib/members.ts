@@ -32,6 +32,19 @@ export const COUNTRIES = [
 const regions = new Intl.DisplayNames('en', { type: 'region' });
 export const countryName = (code: string) => (code ? (regions.of(code) ?? code) : '');
 
+/** Photos in our Blob store; anything else (a Google photo, say) is an ordinary public URL. */
+export const isBlobUrl = (url?: string | null): url is string => {
+	try {
+		return !!url && new URL(url).hostname.endsWith('.blob.vercel-storage.com');
+	} catch {
+		return false;
+	}
+};
+
+/** Where the browser loads a member's photo: blob photos go through /avatar (members only), the `v` busts the cache on a new photo. */
+export const avatarUrl = (id: string, image?: string | null) =>
+	isBlobUrl(image) ? `/avatar/${id}?v=${encodeURIComponent(new URL(image).pathname.slice(1))}` : image;
+
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
 
 /** Ways to group the member cloud: a label per member. */

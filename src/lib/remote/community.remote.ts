@@ -3,7 +3,7 @@ import { command, form, query } from '$app/server';
 import * as v from 'valibot';
 import { THREAD_CATEGORIES } from '#lib/content.ts';
 import { nextNewMoons } from '#lib/moon.ts';
-import type { MemberProfile } from '#lib/members.ts';
+import { avatarUrl, type MemberProfile } from '#lib/members.ts';
 import { db, must } from '#lib/server/db.ts';
 import { isMaintainer, requireMember } from '#lib/server/guard.ts';
 import { visibleMembers } from '#lib/server/visible.ts';
@@ -108,7 +108,7 @@ export const getMembers = query(async (): Promise<MemberProfile[]> => {
 			return {
 				id: u.id,
 				name: u.name?.trim() || 'Member',
-				image: u.image,
+				image: avatarUrl(u.id, u.image),
 				country: p?.country ?? '',
 				visited: p?.visited ?? '',
 				interests: p?.interests ?? [],

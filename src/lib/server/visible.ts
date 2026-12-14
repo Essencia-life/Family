@@ -1,4 +1,4 @@
-import { firstName } from '#lib/members.ts';
+import { avatarUrl, firstName } from '#lib/members.ts';
 import { db, must } from './db.ts';
 import { isMaintainer } from './guard.ts';
 
@@ -18,6 +18,6 @@ export async function visibleMembers(ids: Set<string>, flag: 'show_practices' | 
 	const people = must(users).filter((u) => ids.has(u.id) && !isMaintainer(u.email));
 	return {
 		total: people.length,
-		shown: people.filter((u) => !hidden.has(u.id)).map((u) => ({ id: u.id, name: firstName(u.name?.trim() || 'Member'), image: u.image }))
+		shown: people.filter((u) => !hidden.has(u.id)).map((u) => ({ id: u.id, name: firstName(u.name?.trim() || 'Member'), image: avatarUrl(u.id, u.image) }))
 	};
 }
