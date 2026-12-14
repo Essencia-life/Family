@@ -52,7 +52,7 @@
 		<p class="muted mb-8">Practise live, share what you experience, and support each other between sessions.</p>
 
 		<div
-			class="relative grid items-center gap-6 overflow-hidden p-8 md:grid-cols-[1fr_300px] md:p-12"
+			class="on-dark relative grid items-center gap-6 overflow-hidden p-8 md:grid-cols-[1fr_300px] md:p-12"
 			style="border-radius:34px 10px 34px 10px;background:linear-gradient(160deg,#0c1822,#1d3a44 60%,#2b4a3a);border:1px solid rgba(252,250,244,.14);"
 		>
 			<div>
@@ -180,12 +180,12 @@
 						<span class="flex items-center gap-3">
 							<span class="av {hue(t.author_name)}">{t.author_name[0]}</span>
 							<span class="flex flex-col">
-								<b class="display text-[0.95rem] text-stone">{t.author_name}</b>
+								<b class="display text-[0.95rem] text-fg">{t.author_name}</b>
 								<span class="muted text-[0.72rem]">{ago(t.created_at)}</span>
 							</span>
 							<span class="chip ml-auto">{t.category}</span>
 						</span>
-						<span class="display text-[1.3rem] text-stone">{t.title}</span>
+						<span class="display text-[1.3rem] text-fg">{t.title}</span>
 						<span class="excerpt muted text-[0.9rem] leading-[1.65] whitespace-pre-line">{t.body}</span>
 						<span class="last mt-auto flex items-center gap-3 text-[0.78rem]">
 							{#if last}
@@ -204,7 +204,7 @@
 					</summary>
 					{#each t.replies as r (r.id)}
 						<p class="mt-3 border-l-2 border-amber/70 pl-4 text-[0.86rem] leading-[1.7] whitespace-pre-line">
-							<b class="font-display text-stone">{r.author_name}</b>
+							<b class="font-display text-fg">{r.author_name}</b>
 							{r.body}
 						</p>
 					{/each}
@@ -227,9 +227,9 @@
 </div>
 
 <style>
-	.pill { font-size: 0.78rem; padding: 0.4rem 0.9rem; border-radius: 20px; border: 1px solid rgba(252, 250, 244, 0.18); color: rgba(239, 234, 219, 0.8); transition: all 0.2s; }
-	.pill:hover { color: var(--color-stone); }
-	.pill[aria-pressed='true'] { background: rgba(232, 180, 85, 0.16); border-color: rgba(232, 180, 85, 0.5); color: var(--color-glow); }
+	.pill { font-size: 0.78rem; padding: 0.4rem 0.9rem; border-radius: 20px; border: 1px solid rgb(var(--tint) / 0.18); color: var(--soft); transition: all 0.2s; }
+	.pill:hover { color: var(--fg); }
+	.pill[aria-pressed='true'] { background: rgba(232, 180, 85, 0.16); border-color: rgba(232, 180, 85, 0.5); color: var(--hi); }
 	.compose { display: flex; width: 100%; align-items: center; gap: 0.9rem; padding: 1rem 1.2rem; }
 	.compose:hover { border-color: rgba(232, 180, 85, 0.4); }
 	.post summary { list-style: none; cursor: pointer; }
@@ -240,7 +240,7 @@
 	/* An opened post spans the whole row and shows its full text. */
 	.post[open] { grid-column: 1 / -1; }
 	.post:not([open]) .excerpt { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-	.av { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 0.8rem var(--font-display); color: #241a08; border: 2px solid var(--color-night); text-transform: uppercase; }
+	.av { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 0.8rem var(--font-display); color: #241a08; border: 2px solid var(--bg); text-transform: uppercase; }
 	.av.sm { width: 26px; height: 26px; font-size: 0.65rem; margin-left: -8px; }
 	.av.sm:first-child { margin-left: 0; }
 	.a0 { background: #e8b455; } .a1 { background: #9fb38a; } .a2 { background: #8fb6c2; } .a3 { background: #d9a68a; } .a4 { background: #c9b8e0; }

@@ -21,9 +21,9 @@
 	// Fixed pseudo-random positions so server and browser render the same stars.
 	const stars = Array.from({ length: 46 }, (_, i) => ({ x: (i * 61.8) % 100, y: (i * 37.3) % 100, d: ((i * 0.7) % 3).toFixed(1) }));
 	const hills = [
-		{ s: 0.1, h: '52%', d: 'M0,190 C240,110 430,70 700,130 S1180,190 1440,100 L1440,400 L0,400Z', fill: '#26392a' },
-		{ s: 0.05, h: '38%', d: 'M0,250 C260,180 520,235 760,190 S1220,140 1440,220 L1440,400 L0,400Z', fill: '#17261b' },
-		{ s: 0, h: '24%', d: 'M0,300 C300,240 520,320 820,270 S1250,260 1440,310 L1440,400 L0,400Z', fill: '#0f160f' }
+		{ s: 0.1, h: '52%', d: 'M0,190 C240,110 430,70 700,130 S1180,190 1440,100 L1440,400 L0,400Z', fill: 'var(--hill1)' },
+		{ s: 0.05, h: '38%', d: 'M0,250 C260,180 520,235 760,190 S1220,140 1440,220 L1440,400 L0,400Z', fill: 'var(--hill2)' },
+		{ s: 0, h: '24%', d: 'M0,300 C300,240 520,320 820,270 S1250,260 1440,310 L1440,400 L0,400Z', fill: 'var(--hill3)' }
 	];
 
 	let scrollY = $state(0);
@@ -50,13 +50,13 @@
 		<div class="sun" aria-hidden="true"></div>
 		{#each hills as hill (hill.fill)}
 			<svg class="hill" style="height:{hill.h};transform:translateY({Math.min(scrollY, 900) * hill.s}px)" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"
-				><path d={hill.d} fill={hill.fill} /></svg
+				><path d={hill.d} style:fill={hill.fill} /></svg
 			>
 		{/each}
 		<div class="hero-in wrap">
 			<p class="eyebrow mb-5">Essência Family</p>
 			<h1 class="display mb-6">Healing as<br /><span class="accent" style="font-size:1.12em">remembering.</span></h1>
-			<p class="mx-auto mb-8 max-w-xl font-accent text-[1.25rem] leading-relaxed text-stone/90 italic">
+			<p class="mx-auto mb-8 max-w-xl font-accent text-[1.25rem] leading-relaxed text-fg/90 italic">
 				Not fixing what is wrong, but remembering, revealing and blossoming. Practise, share and grow together, as a remember member.
 			</p>
 			<a href="#pricing" class="btn btn-amber">Join the Family</a>
@@ -65,8 +65,8 @@
 		{#if latest}
 			<a href="#pricing" class="hero-card">
 				<p class="eyebrow mb-1 text-[0.6rem]!">New this week</p>
-				<p class="display text-xl text-stone">{latest.title}</p>
-				<p class="mb-3 text-[0.78rem] text-stone/70">{latest.type} · {latest.minutes} min · with {latest.teacher}</p>
+				<p class="display text-xl text-fg">{latest.title}</p>
+				<p class="mb-3 text-[0.78rem] text-fg/70">{latest.type} · {latest.minutes} min · with {latest.teacher}</p>
 				<span class="btn btn-light btn-sm"><PlayIcon size={12} /> Watch</span>
 			</a>
 		{/if}
@@ -112,7 +112,7 @@
 					<svg viewBox="0 0 200 140" class="my-3 w-full" aria-hidden="true">
 						{#each [0, 1, 2, 3, 4, 5, 6] as i (i)}<line x1="100" y1="96" x2={100 + 62 * Math.cos(Math.PI * (1 + i / 6))} y2={96 + 62 * Math.sin(Math.PI * (1 + i / 6))} stroke="rgba(232,180,85,.35)" stroke-width="2" />{/each}
 						<circle cx="100" cy="96" r="34" fill="#e8b455" />
-						<path d="M0,96 C50,84 150,84 200,96 L200,140 L0,140Z" fill="#17261b" />
+						<path d="M0,96 C50,84 150,84 200,96 L200,140 L0,140Z" style="fill:var(--hill2)" />
 					</svg>
 					<p class="display text-center text-xl">Sunrise videos</p>
 					<p class="muted text-center text-[0.82rem]">Greet the day with us on the land</p>
@@ -158,15 +158,15 @@
 		</div>
 	</section>
 
-	<section class="relative overflow-hidden py-24 text-center" style="background:radial-gradient(ellipse 60% 80% at 50% 0%,rgba(232,180,85,.14),transparent 70%),#0b110c;">
+	<section class="relative overflow-hidden py-24 text-center" style="background:var(--band-bg)">
 		<div class="wrap max-w-3xl!">
 			<p class="eyebrow rv mb-5">Why a Family</p>
 			<p class="display rv text-3xl md:text-5xl">We learned it by living it. <span class="accent">Now we share</span> what the land has taught us.</p>
 		</div>
 	</section>
 
-	<svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" style="background:#0b110c" aria-hidden="true"
-		><path d="M0,40 C240,0 480,70 720,36 S1200,6 1440,40 L1440,70 L0,70Z" fill="#F3EEDF" /></svg
+	<svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" style="background:var(--band-solid)" aria-hidden="true"
+		><path d="M0,40 C240,0 480,70 720,36 S1200,6 1440,40 L1440,70 L0,70Z" style="fill:var(--day-bg)" /></svg
 	>
 	<section id="pricing" class="day scroll-mt-16 py-20">
 		<div class="wrap text-center">

@@ -26,7 +26,7 @@
 				<span class="font-display">{t.title}</span>
 				<span class="muted block pl-4">{t.author_name} · {date(t.created_at)} · {t.replies.length} {t.replies.length === 1 ? 'reply' : 'replies'}</span>
 			</button>
-			<button class="shrink-0 text-glow underline" onclick={() => remove('threads', t.id, `the post “${t.title}”${t.replies.length ? ` and its ${t.replies.length} replies` : ''}`)}>Delete</button>
+			<button class="shrink-0 text-hi underline" onclick={() => remove('threads', t.id, `the post “${t.title}”${t.replies.length ? ` and its ${t.replies.length} replies` : ''}`)}>Delete</button>
 		</div>
 		{#if open.has(t.id)}
 			<div class="glass mt-3 p-3!">
@@ -34,7 +34,7 @@
 				{#each t.replies as reply (reply.id)}
 					<div class="flex gap-3 border-t border-white/8 py-1.5">
 						<p class="min-w-0 flex-1 whitespace-pre-line break-words"><span class="muted">{reply.author_name}, {date(reply.created_at)}:</span> {reply.body}</p>
-						<button class="shrink-0 self-start text-glow underline" onclick={() => remove('replies', reply.id, `this reply by ${reply.author_name}`)}>Delete</button>
+						<button class="shrink-0 self-start text-hi underline" onclick={() => remove('replies', reply.id, `this reply by ${reply.author_name}`)}>Delete</button>
 					</div>
 				{:else}
 					<p class="muted">No replies yet.</p>
