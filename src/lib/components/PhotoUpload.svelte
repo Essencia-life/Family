@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { removePhoto, uploadPhoto } from '#lib/remote/account.remote.ts';
 	// Picks a photo, lets the member frame it in a circle (drag to move, slider to zoom), then uploads a 512 px WebP (JPEG where the browser cannot make WebP).
 	let { image, name, onchange }: { image?: string | null; name: string; onchange: () => void } = $props();
 
@@ -55,13 +56,11 @@
 	let drag: { x: number; y: number } | undefined;
 	const move = (e: PointerEvent) => drag && (place(ox + e.clientX - drag.x, oy + e.clientY - drag.y), (drag = { x: e.clientX, y: e.clientY }));
 
-	async function send(request: () => Promise<Response>) {
+	async function remove() {
 		busy = true;
 		problem = '';
 		try {
-			const res = await request();
-			if (!res.ok) throw new Error();
-			bmp = undefined;
+			await removePhoto();
 			onchange();
 		} catch {
 			problem = 'That did not work. Please try again.';
@@ -69,20 +68,46 @@
 			busy = false;
 		}
 	}
+	let uploadForm = $state<HTMLFormElement>();
+	let fileInput = $state<HTMLInputElement>();
 	function save() {
 		const out = document.createElement('canvas');
 		out.width = out.height = OUT;
 		draw(out, OUT);
 		const upload = (blob: Blob | null) => {
 			if (!blob) return (problem = 'That did not work. Please try again.');
-			const body = new FormData();
-			body.set('photo', blob, 'photo');
-			send(() => fetch('/account/photo', { method: 'POST', body }));
+			// The remote form reads its file input, so the cropped photo is put there and the form submitted.
+			const files = new DataTransfer();
+			files.items.add(new File([blob], 'photo', { type: blob.type }));
+			fileInput!.files = files.files;
+			uploadForm!.requestSubmit();
 		};
 		// WebP is about a third smaller. Safari cannot encode it and silently hands back a PNG, so then we ask for JPEG.
 		out.toBlob((blob) => (blob?.type === 'image/webp' ? upload(blob) : out.toBlob(upload, 'image/jpeg', 0.85)), 'image/webp', 0.85);
 	}
 </script>
+
+<form
+	hidden
+	enctype="multipart/form-data"
+	bind:this={uploadForm}
+	{...uploadPhoto.enhance(async ({ submit }) => {
+		busy = true;
+		problem = '';
+		try {
+			if (await submit()) {
+				bmp = undefined;
+				onchange();
+			} else problem = uploadPhoto.fields.photo.issues()?.[0]?.message ?? 'That did not work. Please try again.';
+		} catch {
+			problem = 'That did not work. Please try again.';
+		} finally {
+			busy = false;
+		}
+	})}
+>
+	<input bind:this={fileInput} {...uploadPhoto.fields.photo.as('file')} />
+</form>
 
 <div class="flex flex-wrap items-center gap-5">
 	{#if bmp}
@@ -114,7 +139,7 @@
 				<input type="file" accept="image/*" class="sr-only" onchange={pick} />
 			</label>
 			{#if image}
-				<button type="button" class="btn btn-ghost btn-sm" disabled={busy} onclick={() => send(() => fetch('/account/photo', { method: 'DELETE' }))}>Remove</button>
+				<button type="button" class="btn btn-ghost btn-sm" disabled={busy} onclick={remove}>Remove</button>
 			{/if}
 		</div>
 	{/if}
