@@ -14,10 +14,9 @@
 		replyToThread,
 		setGoing
 	} from '#lib/remote/community.remote.ts';
-	import { getRecordings } from '#lib/remote/content.remote.ts';
 
-	const [circles, moon, recordings, threads] = $derived(
-		await Promise.all([getCircles(), getMoonRecordings(), getRecordings(), getThreads()])
+	const [circles, moon, threads] = $derived(
+		await Promise.all([getCircles(), getMoonRecordings(), getThreads()])
 	);
 	let writing = $state(false);
 	let topic = $state<string>('All');
@@ -102,21 +101,6 @@
 					</Thumb>
 					<p class="meta">{formatDay(m.circle_on)}</p>
 					<p class="ttl">{m.theme}</p>
-				</a>
-			{/each}
-		</div>
-		{/if}
-
-		{#if recordings.length}
-		<h2 class="display mt-14 mb-4 text-2xl md:text-3xl">ZEGG Forum recordings</h2>
-		<div class="grid gap-5 md:grid-cols-3">
-			{#each recordings as r (r.slug)}
-				<a href="/community/recordings/{r.slug}" class="card">
-					<Thumb colors={ART.Forum.colors} svg={ART.Forum.svg} video={r}>
-						<span class="chip on-img">Forum</span><span class="play"><PlayIcon /></span>
-					</Thumb>
-					<p class="meta">{date(r.recorded_on)} · {r.minutes} min</p>
-					<p class="ttl">{r.title}</p>
 				</a>
 			{/each}
 		</div>

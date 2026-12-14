@@ -2,13 +2,6 @@
 export const PRACTICE_TYPES = ['Yoga', 'Breathwork', 'Qi Gong', 'Meditation', 'Movement'] as const;
 export const THREAD_CATEGORIES = ['New moon reflections', 'Practice', 'Community life', 'Permaculture', 'Eco-village'] as const;
 
-const forumDots = [0, 1, 2, 3, 4, 5, 6, 7]
-	.map(
-		(i) =>
-			`<circle cx="${160 + 62 * Math.cos((i * Math.PI) / 4)}" cy="${100 + 62 * Math.sin((i * Math.PI) / 4)}" r="9" fill="rgba(252,250,244,.55)"/>`
-	)
-	.join('');
-
 const HILLS =
 	'<path d="M0,165 Q80,135 160,158 T320,148 V200H0Z" style="fill:rgb(var(--art-hill) / .28)"/><path d="M0,185 Q100,165 200,182 T320,176 V200H0Z" style="fill:rgb(var(--art-hill) / .28)"/>';
 
@@ -32,10 +25,6 @@ const art: Record<string, { colors: [string, string]; svg: string }> = {
 	Movement: {
 		colors: ['#60482F', '#c9ad7d'],
 		svg: '<path d="M40,150 L90,60 L140,150 L190,60 L240,150 L290,60" stroke="rgba(252,250,244,.45)" stroke-width="5" fill="none" stroke-linejoin="round"/>'
-	},
-	Forum: {
-		colors: ['#0c1822', '#4A7B8A'],
-		svg: '<circle cx="160" cy="100" r="62" fill="none" stroke="rgba(252,250,244,.25)" stroke-width="3"/>' + forumDots
 	}
 };
 

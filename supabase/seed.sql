@@ -28,11 +28,6 @@ join (values
 ) as t(slug, titles) on t.slug = c.slug
 cross join lateral unnest(t.titles) with ordinality as l(title, ord);
 
-insert into public.recordings (slug, title, recorded_on, minutes, description) values
-  ('trust-and-transparency', 'ZEGG Forum: Trust and Transparency', '2026-11-12', 94, 'A recorded ZEGG Forum round from our community. See how the Forum works and what it brings to the surface.'),
-  ('money-and-belonging',    'ZEGG Forum: Money and Belonging',    '2026-10-15', 88, 'A recorded ZEGG Forum round on what money means to us and how we share it.'),
-  ('arriving',               'ZEGG Forum: Arriving',               '2026-09-17', 76, 'A recorded ZEGG Forum round for newcomers: an introduction through practice.');
-
 -- Placeholder members so the example threads have authors.
 insert into next_auth.users (id, name, email) values
   ('00000000-0000-0000-0000-000000000001', 'Freya', 'freya@example.com'),

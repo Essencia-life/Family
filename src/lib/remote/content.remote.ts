@@ -41,7 +41,7 @@ export const getPractices = query(async () => {
 	return must(practices).map((p) => ({ ...p, practised: done.has(p.id), planned: planned(p), upcoming: planned(p) || p.published_on > today }));
 });
 
-/** The library: uploaded practices and the recordings of past live streams. */
+/** The library: uploaded practices. */
 export const getLibrary = query(async () => (await getPractices()).filter((p) => !p.upcoming));
 
 /** Planned live streams (including one running now), soonest first. */
@@ -102,20 +102,4 @@ export const getCourse = query(v.string(), async (slug) => {
 	);
 	const done = new Set(progress.map((p) => p.lesson_id));
 	return { ...course, lessons: course.lessons.map((l) => ({ ...l, done: done.has(l.id) })) };
-});
-
-export const getRecordings = query(async () => {
-	await requireMember();
-	return must(
-		await db
-			.from('recordings')
-			.select('slug, title, recorded_on, minutes, description, video_provider, video_id')
-			.order('recorded_on', { ascending: false })
-	);
-});
-
-export const getRecording = query(v.string(), async (slug) => {
-	const recording = (await getRecordings()).find((r) => r.slug === slug);
-	if (!recording) error(404, 'Recording not found');
-	return recording;
 });
