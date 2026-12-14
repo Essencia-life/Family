@@ -105,7 +105,7 @@
 					<legend class="mb-2">What other members can see</legend>
 					<div class="flex flex-col gap-2">
 						<label class="flex items-center gap-2"><input {...updateProfile.fields.show_in_overview.as('checkbox')} /> Show me in the members overview</label>
-						<label class="flex items-center gap-2"><input {...updateProfile.fields.show_practices.as('checkbox')} /> Show which practices I have done (my face on practice pages, my count in the overview)</label>
+						<label class="flex items-center gap-2"><input {...updateProfile.fields.show_practices.as('checkbox')} /> Show my face on practice pages</label>
 						<label class="flex items-center gap-2"><input {...updateProfile.fields.show_moon.as('checkbox')} /> Show when I announce I am coming to a new moon circle (my face on the moon card, a tag in the overview)</label>
 					</div>
 				</fieldset>
