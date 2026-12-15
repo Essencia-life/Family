@@ -37,7 +37,7 @@ export const RESOURCES: Record<string, Resource> = {
 		label: 'Weekly practices',
 		key: 'id',
 		columns: ['week', 'type', 'title', 'teacher', 'starts_at'],
-		upcoming: { column: 'starts_at', label: 'Planned live', restLabel: 'Library', restColumnLabel: 'Recorded at' },
+		upcoming: { column: 'starts_at', label: 'Planned live', restLabel: 'Library' },
 		order: [
 			{ column: 'week', ascending: false },
 			{ column: 'published_on', ascending: false }
