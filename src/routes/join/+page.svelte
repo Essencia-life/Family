@@ -9,15 +9,41 @@
 		chosen = (form?.plan ?? data.plan) as 'monthly' | 'yearly';
 	});
 	let checkout = $state<HTMLElement>();
+	// Stripe's form lives in an iframe, so it gets our colours and font as values read from the page's CSS variables.
+	const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+	const appearance = () => ({
+		theme: 'stripe' as const,
+		labels: 'auto' as const,
+		inputs: 'spaced' as const,
+		variables: {
+			colorBackground: css('--bg'),
+			colorText: css('--fg'),
+			colorPrimary: css('--hi'),
+			colorDanger: css('--issue'),
+			colorSuccess: css('--color-moss'),
+			fontFamily: css('--font-body'),
+			borderRadius: '12px'
+		}
+	});
 	$effect(() => {
 		if (!form?.clientSecret || !checkout) return;
 		const secret = form.clientSecret;
-		const mounted = loadStripe(form.publishableKey).then(async (stripe) => {
-			const embedded = await stripe!.createEmbeddedCheckoutPage({ clientSecret: secret });
-			embedded.mount(checkout!);
-			return embedded;
-		});
-		return () => void mounted.then((embedded) => embedded.destroy());
+		const dark = matchMedia('(prefers-color-scheme: dark)');
+		let sdk: ReturnType<NonNullable<Awaited<ReturnType<typeof loadStripe>>>['initCheckoutFormSdk']> | undefined;
+		const restyle = () => sdk?.changeAppearance(appearance());
+		(async () => {
+			const stripe = await loadStripe(form.publishableKey);
+			if (!stripe || !checkout) return;
+			sdk = stripe.initCheckoutFormSdk({ clientSecret: secret, appearance: appearance() });
+			sdk.loadFonts([{ cssSrc: document.querySelector<HTMLLinkElement>('link[href*="fonts.googleapis.com/css2"]')!.href }]);
+			sdk.createForm({ layout: 'expanded' }).mount(checkout);
+			const loaded = await sdk.loadActions();
+			if (loaded.type === 'success') {
+				sdk.getForm()?.on('confirm', (event) => loaded.actions.confirm({ formConfirmEvent: event }));
+			}
+		})();
+		dark.addEventListener('change', restyle);
+		return () => dark.removeEventListener('change', restyle);
 	});
 	const price = $derived(
 		data.earlyBird ? PRICES.earlyBird[chosen] : PRICES[chosen]

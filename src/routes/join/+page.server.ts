@@ -51,7 +51,7 @@ export const actions: Actions = {
 			client_reference_id: user.id,
 			subscription_data: { metadata: { user_id: user.id, ...(early && { early_bird: '1' }) } },
 			// The form is shown on our own page; Stripe sends people to return_url once it is done.
-			ui_mode: 'embedded_page',
+			ui_mode: 'form',
 			return_url: `${url.origin}/join/done?session_id={CHECKOUT_SESSION_ID}`
 		});
 		return { plan: chosen, code, clientSecret: session.client_secret!, publishableKey: STRIPE_PUBLISHABLE_KEY! };
