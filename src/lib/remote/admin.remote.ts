@@ -110,12 +110,12 @@ export const getYoutubeSuggestions = query(async (): Promise<{ configured: boole
 		if (!res.ok) error(502, `YouTube: ${(await res.json().catch(() => null))?.error?.message ?? res.status}`);
 		return res.json();
 	};
-	// The channel setting is a channel id (UC…) or a handle (@name).
-	const found = await get('channels', { part: 'contentDetails', ...(channel.startsWith('@') ? { forHandle: channel } : { id: channel }) });
-	const uploads = found.items?.[0]?.contentDetails.relatedPlaylists.uploads;
-	if (!uploads) error(502, `YouTube: channel "${channel}" not found. Use its id (UC…) or handle (@name).`);
-	const list = await get('playlistItems', { part: 'contentDetails', playlistId: uploads, maxResults: '25' });
-	const ids: string[] = list.items.map((i: { contentDetails: { videoId: string } }) => i.contentDetails.videoId);
+	// The channel setting is a channel id (UC…) or a handle (@name). The uploads playlist can be missing (404) even for a valid channel, so search instead.
+	const found = await get('channels', { part: 'id', ...(channel.startsWith('@') ? { forHandle: channel } : { id: channel }) });
+	const channelId = found.items?.[0]?.id;
+	if (!channelId) error(502, `YouTube: channel "${channel}" not found. Use its id (UC…) or handle (@name).`);
+	const list = await get('search', { part: 'id', channelId, type: 'video', order: 'date', maxResults: '25' });
+	const ids: string[] = list.items.map((i: { id: { videoId: string } }) => i.id.videoId);
 	if (!ids.length) return { configured: true, videos: [] };
 	const [details, known] = await Promise.all([
 		get('videos', { part: 'snippet,contentDetails', id: ids.join(',') }),
