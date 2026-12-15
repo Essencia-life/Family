@@ -46,7 +46,7 @@
 		return () => dark.removeEventListener('change', restyle);
 	});
 	const price = $derived(
-		data.earlyBird ? PRICES.earlyBird[chosen] : PRICES[chosen]
+		data.earlyBird[chosen] ? PRICES.earlyBird[chosen] : PRICES[chosen]
 	);
 </script>
 
@@ -66,8 +66,8 @@
 						<input class="sr-only" type="radio" name="plan" value={p} bind:group={chosen} />
 						<span class="display block text-xl">{p === 'monthly' ? 'Monthly' : 'Yearly'}</span>
 						<span class="text-[0.9rem]">
-							€{data.earlyBird ? PRICES.earlyBird[p] : PRICES[p]}
-							{#if data.earlyBird}<s class="muted">€{PRICES[p]}</s>{/if}
+							€{data.earlyBird[p] ? PRICES.earlyBird[p] : PRICES[p]}
+							{#if data.earlyBird[p]}<s class="muted">€{PRICES[p]}</s>{/if}
 							/ {p === 'monthly' ? 'month' : 'year'}
 						</span>
 					</label>
