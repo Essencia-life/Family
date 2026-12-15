@@ -8,7 +8,7 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 	const next = target.origin === url.origin ? target.pathname + target.search : '/';
 	const { session } = await parent();
 	if (session?.user) redirect(303, next);
-	return { providers: providerIds, next, error: url.searchParams.get('error') };
+	return { providers: providerIds, next, error: url.searchParams.get('error'), deleted: url.searchParams.has('deleted') };
 };
 
 export const actions: Actions = { default: signIn };

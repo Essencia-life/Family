@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import PhotoUpload from '#lib/components/PhotoUpload.svelte';
 	import { COUNTRIES, INTERESTS, VISITS, countryName } from '#lib/members.ts';
+	import { GRACE_DAYS } from '#lib/deletion.ts';
 	import { PRICES } from '#lib/pricing.ts';
 	import { getAccount, updateName, updateProfile } from '#lib/remote/account.remote.ts';
 
@@ -129,9 +130,28 @@
 			</div>
 		</form>
 
-		<form method="POST" action="?/logout">
-			<input type="hidden" name="redirectTo" value="/" />
-			<button class="link cursor-pointer">Log out</button>
-		</form>
+		<div class="glass mb-5">
+			<p class="display mb-1 text-xl">Your data</p>
+			<p class="muted mb-3 text-[0.85rem]">Download everything we store about you as a JSON file.</p>
+			<a class="btn btn-ghost btn-sm" href="/account/export" download>Download my data</a>
+		</div>
+
+		<div class="flex flex-wrap items-center gap-3">
+			<form method="POST" action="?/logout">
+				<input type="hidden" name="redirectTo" value="/" />
+				<button class="btn btn-ghost btn-sm">Log out</button>
+			</form>
+			<details class="text-[0.85rem]" open={!!form?.deleteError}>
+				<summary class="btn btn-ghost btn-sm cursor-pointer">Delete account</summary>
+				<form method="POST" action="?/delete" class="glass mt-3 max-w-md">
+					<p class="mb-3">
+						Your account is marked for deletion and you are logged out. After {GRACE_DAYS} days we delete your profile, photo, posts, progress and membership for good.
+						Log in again before then to keep it. Payment records stay with our payment provider, as tax law requires.
+					</p>
+					{#if form?.deleteError}<p class="issue mb-3">{form.deleteError}</p>{/if}
+					<button class="btn btn-amber btn-sm">Yes, delete my account</button>
+				</form>
+			</details>
+		</div>
 	</div>
 </div>

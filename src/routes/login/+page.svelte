@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
+	import { GRACE_DAYS } from '#lib/deletion.ts';
 
 	let { data }: PageProps = $props();
 	const email = $derived(data.providers.includes('resend'));
@@ -9,6 +10,10 @@
 <p class="eyebrow mb-2">Welcome home</p>
 <h1 class="display mb-3 text-3xl">Log in to <span class="accent">the Family.</span></h1>
 <p class="muted mb-7 text-[0.88rem]">We send you a link by email, no password needed.</p>
+
+{#if data.deleted}
+	<p class="glass mb-5 text-[0.88rem]">Your account is marked for deletion and will be removed in {GRACE_DAYS} days. Changed your mind? Just log in again before then.</p>
+{/if}
 
 {#if data.error}
 	<p class="issue mb-5">Logging in didn't work. Please try again.</p>
