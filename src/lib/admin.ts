@@ -1,6 +1,7 @@
 // What the back-office can edit. Shared by server (validation) and browser (forms).
 // To make another table editable, add an entry here; the admin pages and remote functions are generic.
 import { PRACTICE_TYPES } from './content.ts';
+import { videoIdFromLink } from './youtubeImport.ts';
 
 export type FieldType = 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'url' | 'select' | 'list';
 export type Field = {
@@ -29,7 +30,7 @@ export type Resource = {
 
 const VIDEO: Field[] = [
 	{ name: 'video_provider', label: 'Video provider', type: 'select', options: ['youtube'], required: true },
-	{ name: 'video_id', label: 'Video id', type: 'text', nullable: true, hint: 'YouTube: the part after "watch?v=". Empty shows "Video coming soon".' }
+	{ name: 'video_id', label: 'Video id', type: 'text', nullable: true, hint: 'YouTube: paste the link or the id. Empty shows "Video coming soon".' }
 ];
 
 export const RESOURCES: Record<string, Resource> = {
@@ -49,7 +50,7 @@ export const RESOURCES: Record<string, Resource> = {
 			{ name: 'published_on', label: 'Published on', type: 'date', required: true, hint: 'Members see the calendar week of this date.' },
 			{ name: 'starts_at', label: 'Live at (Lisbon time)', type: 'datetime', nullable: true, hint: 'For a live stream: until then members see it as planned, afterwards it is the recording. Empty for an uploaded video.' },
 			{ name: 'description', label: 'Description', type: 'textarea' },
-			...VIDEO.map((f) => (f.name === 'video_id' ? { ...f, hint: 'YouTube: the part after "watch?v=". For a live stream, the id of the scheduled stream; it stays the recording.' } : f))
+			...VIDEO.map((f) => (f.name === 'video_id' ? { ...f, hint: 'YouTube: paste the link or the id. For a live stream, the id of the scheduled stream; it stays the recording.' } : f))
 		]
 	},
 	courses: {
@@ -176,7 +177,8 @@ export function parseRow(resource: Resource, input: Record<string, unknown>) {
 			else row[field.name] = field.nullable ? null : '';
 			continue;
 		}
-		const value = parsers[field.type](raw, field);
+		// Links are accepted in the video id field; shortcut: YouTube only, extend when another provider is added.
+		const value = parsers[field.type](field.name === 'video_id' ? videoIdFromLink(raw) || raw : raw, field);
 		if (value === undefined) issues.push({ message: `${field.label} ${problems[field.type]}`, path: [field.name] });
 		else row[field.name] = value;
 	}

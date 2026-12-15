@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { videoIdFromLink } from '#lib/youtubeImport.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { RESOURCES, toInput, type Field } from '#lib/admin.ts';
@@ -69,7 +70,7 @@
 				</select>
 			{:else}
 				<!-- The primary key stays fixed once created: other tables point to it. -->
-				<input class="field" {...attrs(f)} type={types[f.type]} readonly={!!key && f.name === r.key} />
+				<input class="field" {...attrs(f)} type={types[f.type]} readonly={!!key && f.name === r.key} onchange={f.name === 'video_id' ? (e) => (e.currentTarget.value = videoIdFromLink(e.currentTarget.value) || e.currentTarget.value) : undefined} />
 			{/if}
 			{#if f.hint}<span class="opacity-60">{f.hint}</span>{/if}
 			{#each save.fields[f.name].issues() ?? [] as issue (issue.message)}<span class="issue">{issue.message}</span>{/each}

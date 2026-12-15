@@ -22,6 +22,10 @@ describe('parseRow', () => {
 			starts_at: '2026-12-01T08:00:00.000Z', description: '', video_provider: 'youtube', video_id: null
 		});
 	});
+	it('takes the video id from a YouTube link', () => {
+		const { row } = parseRow(RESOURCES.moon_themes, { circle_on: '2026-12-09', theme: 'Seeds', video_provider: 'youtube', video_id: 'https://youtu.be/dQw4w9WgXcQ?si=x' });
+		expect(row.video_id).toBe('dQw4w9WgXcQ');
+	});
 	it('reports missing and invalid fields', () => {
 		const { issues } = parseRow(practices, { type: 'Podcast', minutes: 'ten', starts_at: 'tomorrow', video_provider: 'vimeo' });
 		expect(issues.map((i) => i.path[0])).toEqual(['type', 'title', 'teacher', 'minutes', 'published_on', 'starts_at', 'video_provider']);
