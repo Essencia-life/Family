@@ -13,7 +13,8 @@ const ref = v.object({ table, key: v.pipe(v.string(), v.nonEmpty()) });
 export const listRows = query(table, async (name) => {
 	await requireMaintainer();
 	const r = RESOURCES[name];
-	const columns = [r.key, ...r.columns, ...(r.parent ? [r.parent.column] : [])];
+	const video = r.fields.some((f) => f.name === 'video_id') ? ['video_provider', 'video_id'] : [];
+	const columns = [...new Set([r.key, ...r.columns, ...video, ...(r.parent ? [r.parent.column] : [])])];
 	let q = db.from(name).select(columns.join(', '));
 	for (const o of r.order) q = q.order(o.column, { ascending: o.ascending });
 	// The key travels with each row: while the next table loads, the page still shows the old rows.
