@@ -4,6 +4,7 @@
 	import { deleteRow, listRows } from '#lib/remote/admin.remote.ts';
 	import { SvelteSet } from 'svelte/reactivity';
 	import Children from './Children.svelte';
+	import { thumbnails } from '#lib/video.ts';
 
 	const table = $derived(page.params.table!);
 	const r = $derived(RESOURCES[table]);
@@ -57,10 +58,16 @@
 						{#each r.columns as column (column)}
 							<td class="py-2 pr-4 {wide(column)}">
 								{#if column === r.columns[0] || column === 'title'}
-									<a href="/admin/{table}/{encodeURIComponent(key)}" class="text-fg underline">{cell(column, row[column]) || '(empty)'}</a>
-									{#if column === main}
-										<span class="muted block sm:hidden">{r.columns.filter((c) => c !== main).map((c) => cell(c, row[c])).filter(Boolean).join(' · ')}</span>
-									{/if}
+									{@const thumb = column === main ? thumbnails(row)[1]?.url : null}
+									<div class="flex gap-3 max-sm:flex-col sm:items-center">
+										{#if thumb}<img src={thumb} alt="" loading="lazy" class="aspect-video rounded-lg object-cover max-sm:w-full sm:w-24 sm:shrink-0" />{/if}
+										<div>
+											<a href="/admin/{table}/{encodeURIComponent(key)}" class="text-fg underline">{cell(column, row[column]) || '(empty)'}</a>
+											{#if column === main}
+												<span class="muted block sm:hidden">{r.columns.filter((c) => c !== main).map((c) => cell(c, row[c])).filter(Boolean).join(' · ')}</span>
+											{/if}
+										</div>
+									</div>
 								{:else}
 									{cell(column, row[column])}
 								{/if}
