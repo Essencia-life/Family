@@ -20,7 +20,7 @@ describe('YouTube import', () => {
 
 describe('videoIdFromLink', () => {
 	it('reads the usual link forms', () => {
-		for (const l of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5', 'https://youtu.be/dQw4w9WgXcQ?si=x', 'https://www.youtube.com/live/dQw4w9WgXcQ', 'dQw4w9WgXcQ'])
+		for (const l of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5', 'https://youtu.be/dQw4w9WgXcQ?si=x', 'https://www.youtube.com/live/dQw4w9WgXcQ', 'https://studio.youtube.com/video/dQw4w9WgXcQ/edit', 'dQw4w9WgXcQ'])
 			expect(videoIdFromLink(l)).toBe('dQw4w9WgXcQ');
 		expect(videoIdFromLink('https://example.com/')).toBe('');
 	});
