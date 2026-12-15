@@ -22,6 +22,7 @@ export const actions: Actions = {
 			const message = e instanceof Error ? e.message : (e as { message?: string })?.message;
 			return fail(400, { portalError: message || 'The portal could not be opened' });
 		}
-		redirect(303, target ?? '/account');
+		// SvelteKit 3 only follows an external redirect that is allowlisted.
+		redirect(303, target ?? '/account', { external: ['https://billing.stripe.com'] });
 	}
 };
