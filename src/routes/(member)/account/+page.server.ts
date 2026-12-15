@@ -11,15 +11,17 @@ export const actions: Actions = {
 	portal: async ({ locals, url }) => {
 		const id = (await locals.auth())?.user?.id;
 		if (!id) redirect(303, '/login?callbackUrl=/account');
-		const m = must(await db.from('memberships').select('stripe_customer_id').eq('user_id', id).maybeSingle());
-		if (!m?.stripe_customer_id) redirect(303, '/account');
-		let portal;
+		let target;
 		try {
-			portal = await stripe().billingPortal.sessions.create({ customer: m.stripe_customer_id, return_url: `${url.origin}/account` });
+			const m = must(await db.from('memberships').select('stripe_customer_id').eq('user_id', id).maybeSingle());
+			if (m?.stripe_customer_id) {
+				target = (await stripe().billingPortal.sessions.create({ customer: m.stripe_customer_id, return_url: `${url.origin}/account` })).url;
+			}
 		} catch (e) {
 			console.error('Customer portal failed', e);
-			return fail(502, { portalError: e instanceof Error ? e.message : 'Stripe did not open the portal' });
+			const message = e instanceof Error ? e.message : (e as { message?: string })?.message;
+			return fail(400, { portalError: message || 'The portal could not be opened' });
 		}
-		redirect(303, portal.url);
+		redirect(303, target ?? '/account');
 	}
 };
