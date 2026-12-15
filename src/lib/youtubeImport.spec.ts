@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { durationMinutes, teacherFromTitle, typeFromTitle } from './youtubeImport';
+import { videoIdFromLink, durationMinutes, teacherFromTitle, typeFromTitle } from './youtubeImport';
 import { isoWeek } from './content';
 
 describe('YouTube import', () => {
@@ -15,6 +15,14 @@ describe('YouTube import', () => {
 		expect(teacherFromTitle('Sunrise at the land')).toBe('');
 		expect(typeFromTitle('Morning Yoga with Pieter')).toBe('Yoga');
 		expect(typeFromTitle('Sunrise')).toBe('');
+	});
+});
+
+describe('videoIdFromLink', () => {
+	it('reads the usual link forms', () => {
+		for (const l of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5', 'https://youtu.be/dQw4w9WgXcQ?si=x', 'https://www.youtube.com/live/dQw4w9WgXcQ', 'dQw4w9WgXcQ'])
+			expect(videoIdFromLink(l)).toBe('dQw4w9WgXcQ');
+		expect(videoIdFromLink('https://example.com/')).toBe('');
 	});
 });
 

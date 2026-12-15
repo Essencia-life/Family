@@ -44,3 +44,13 @@ export const toSuggestion = (v: Video): Suggestion => ({
 	description: v.snippet.description.trim().slice(0, 2000),
 	published_on: v.snippet.publishedAt.slice(0, 10)
 });
+
+/** The video id from a watch, youtu.be, shorts or live link, or from a bare 11-character id. */
+export function videoIdFromLink(link: string) {
+	const text = link.trim();
+	if (/^[\w-]{11}$/.test(text)) return text;
+	if (!URL.canParse(text)) return '';
+	const u = new URL(text);
+	const id = u.hostname === 'youtu.be' ? u.pathname.slice(1) : u.searchParams.get('v') ?? /^\/(?:shorts|live|embed)\/([\w-]+)/.exec(u.pathname)?.[1] ?? '';
+	return /^[\w-]{11}$/.test(id) ? id : '';
+}
