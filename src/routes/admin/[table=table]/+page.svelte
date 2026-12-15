@@ -34,7 +34,7 @@
 	<ul class="grid gap-3">
 		{#each rows as { key, row } (key)}
 			{@const thumb = thumbnails(row)[1]?.url}
-			<li class="rounded-xl border border-white/10 p-3">
+			<li class="border-b border-white/10 py-3">
 				<div class="flex gap-3 max-sm:flex-col sm:items-center">
 					{#if thumb}<img src={thumb} alt="" loading="lazy" class="aspect-video rounded-lg object-cover max-sm:w-full sm:w-32 sm:shrink-0" />{/if}
 					<div class="min-w-0 flex-1">
