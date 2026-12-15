@@ -27,6 +27,7 @@ export async function syncSubscription(id: string) {
 		renews_on: new Date(item.current_period_end * 1000).toISOString().slice(0, 10),
 		// What the member pays, discounts included (the latest invoice), so the account page shows the real price.
 		amount_cents: typeof sub.latest_invoice === 'object' && sub.latest_invoice ? sub.latest_invoice.total : null,
+		cancel_at_period_end: sub.cancel_at_period_end,
 		stripe_customer_id: customer,
 		stripe_subscription_id: sub.id
 	};
