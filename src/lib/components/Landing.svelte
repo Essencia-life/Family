@@ -8,7 +8,7 @@
 
 	const preview = $derived(await getPreview());
 	const latest = $derived(preview.practices[0]);
-	// shortcut: join buttons go to sign-in until payments are decided; then they start checkout.
+	// "See inside" is for people who already have an account; the plan buttons go to /join.
 	const join = '/login?callbackUrl=/';
 	const faq = [
 		['What does "remember member" mean?', 'We see healing as remembering, revealing and blossoming, not as fixing something that is wrong. As a member you remember who you already are, together with others.'],
@@ -192,7 +192,7 @@
 						<li>Directly supports the project &amp; community</li>
 						<li>Cancel any time</li>
 					</ul>
-					<a href={join} class="btn btn-forest">Start monthly</a>
+					<a href="/join?plan=monthly" class="btn btn-forest">Start monthly</a>
 				</div>
 				<div class="pc best">
 					<p class="font-display text-lg font-bold text-forest">
@@ -205,7 +205,7 @@
 						<li>Discount on Essência events, retreats, stays &amp; healing packages</li>
 						<li>Cancel any time</li>
 					</ul>
-					<a href={join} class="btn btn-amber">Start yearly</a>
+					<a href="/join?plan=yearly" class="btn btn-amber">Start yearly</a>
 				</div>
 			</div>
 			{#if EARLY_BIRD}

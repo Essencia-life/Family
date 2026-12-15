@@ -38,8 +38,10 @@
 	"dependencies": {
 		"@auth/supabase-adapter": "^1.11.3",
 		"@auth/sveltekit": "^1.11.3",
+		"@stripe/stripe-js": "^10.5.0",
 		"@supabase/supabase-js": "^2.119.2",
 		"d3-force": "^3.0.1",
+		"stripe": "^23.3.0",
 		"valibot": "^1.5.0"
 	}
 }

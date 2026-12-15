@@ -21,7 +21,7 @@ Built with SvelteKit 3 (remote functions), Auth.js and Supabase.
 - **Intro classes**: `courses.creator_url` links to the full course on the creator's site.
 - **Back-office** (`/admin`): accounts whose email domain is in `MAINTAINER_DOMAINS` (default `essencia.life,essencia.family`) can create, edit and delete live sessions, practices, courses, lessons, recordings and new moon themes. Admin remote functions call `requireMaintainer()`. To make another table editable, add it to `src/lib/admin.ts`.
 - **Prices**: `src/lib/pricing.ts`, including the early-bird switch.
-- **Membership**: `public.memberships` is ready for a payment provider. Until payments exist, every signed-in person has access (see `src/lib/server/guard.ts`).
+- **Membership**: Stripe subscriptions, switched on by `STRIPE_SECRET_KEY` (empty = everyone signed in has access). `/join` starts Stripe Checkout (optional personal code; 100% off asks for no card), `/stripe/webhook` and `/join/done` copy the subscription into `public.memberships`, `requireMember()` in `guard.ts` checks it (maintainers are exempt), and `/account` opens the Stripe customer portal. Stripe setup: see `.env.example`.
 
 ## Scripts
 
