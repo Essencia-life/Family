@@ -1,10 +1,12 @@
 <script lang="ts">
+	import type { PageProps } from './$types';
 	import { page } from '$app/state';
 	import PhotoUpload from '#lib/components/PhotoUpload.svelte';
 	import { COUNTRIES, INTERESTS, VISITS, countryName } from '#lib/members.ts';
 	import { PRICES } from '#lib/pricing.ts';
 	import { getAccount, updateName, updateProfile } from '#lib/remote/account.remote.ts';
 
+	let { form }: PageProps = $props();
 	const account = $derived(await getAccount());
 	const m = $derived(account.membership);
 	// Fill the profile form once with what is saved.
@@ -38,6 +40,7 @@
 					</div>
 					<span class="chip">{m.status.replace('_', ' ')}</span>
 				</div>
+				{#if form?.portalError}<p class="issue mt-3">{form.portalError}</p>{/if}
 				<div class="mt-4 flex gap-3">
 					{#if m.billing}
 						<form method="POST" action="?/portal"><button class="btn btn-ghost btn-sm">Manage membership</button></form>

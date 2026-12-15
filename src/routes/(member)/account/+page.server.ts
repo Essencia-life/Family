@@ -1,4 +1,4 @@
-import { redirect } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import { db, must } from '#lib/server/db.ts';
 import { stripe } from '#lib/server/stripe.ts';
 import { signOut } from '../../../auth.ts';
@@ -13,7 +13,13 @@ export const actions: Actions = {
 		if (!id) redirect(303, '/login?callbackUrl=/account');
 		const m = must(await db.from('memberships').select('stripe_customer_id').eq('user_id', id).maybeSingle());
 		if (!m?.stripe_customer_id) redirect(303, '/account');
-		const session = await stripe().billingPortal.sessions.create({ customer: m.stripe_customer_id, return_url: `${url.origin}/account` });
-		redirect(303, session.url);
+		let portal;
+		try {
+			portal = await stripe().billingPortal.sessions.create({ customer: m.stripe_customer_id, return_url: `${url.origin}/account` });
+		} catch (e) {
+			console.error('Customer portal failed', e);
+			return fail(502, { portalError: e instanceof Error ? e.message : 'Stripe did not open the portal' });
+		}
+		redirect(303, portal.url);
 	}
 };
