@@ -5,6 +5,8 @@ import { parseRow, RESOURCES } from '#lib/admin.ts';
 import { db, must } from '#lib/server/db.ts';
 import { avatarUrl } from '#lib/members.ts';
 import { isMaintainer, requireMaintainer } from '#lib/server/guard.ts';
+import { toSuggestion, videoIdFromLink, type Suggestion } from '#lib/youtubeImport.ts';
+import { YOUTUBE_API_KEY, YOUTUBE_CHANNEL_ID } from '$app/env/private';
 import { getThreads } from './community.remote.ts';
 
 const table = v.picklist(Object.keys(RESOURCES));
@@ -96,4 +98,41 @@ export const getAllMembers = query(async () => {
 	return must(users)
 		.map((u) => ({ ...u, image: avatarUrl(u.id, u.image), team: isMaintainer(u.email), profile: byUser.get(u.id) }))
 		.sort((a, b) => (a.name ?? a.email ?? '').localeCompare(b.name ?? b.email ?? ''));
+});
+
+const youtube = async (path: string, params: Record<string, string>) => {
+	const res = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ ...params, key: YOUTUBE_API_KEY! })}`);
+	if (!res.ok) error(502, `YouTube: ${(await res.json().catch(() => null))?.error?.message ?? res.status}`);
+	return res.json();
+};
+
+/** Public uploads of the YouTube channel that are not a practice yet, ready to prefill the form. The import is off without an API key. */
+export const getYoutubeSuggestions = query(async (): Promise<{ configured: boolean; videos: Suggestion[] }> => {
+	await requireMaintainer();
+	const channel = YOUTUBE_CHANNEL_ID;
+	if (!YOUTUBE_API_KEY) return { configured: false, videos: [] };
+	if (!channel) return { configured: true, videos: [] };
+	// The channel setting is a channel id (UC…) or a handle (@name). The uploads playlist can be missing (404) even for a valid channel, so search instead.
+	const found = await youtube('channels', { part: 'id', ...(channel.startsWith('@') ? { forHandle: channel } : { id: channel }) });
+	const channelId = found.items?.[0]?.id;
+	if (!channelId) error(502, `YouTube: channel "${channel}" not found. Use its id (UC…) or handle (@name).`);
+	const list = await youtube('search', { part: 'id', channelId, type: 'video', order: 'date', maxResults: '25' });
+	const ids: string[] = list.items.map((i: { id: { videoId: string } }) => i.id.videoId);
+	if (!ids.length) return { configured: true, videos: [] };
+	const [details, known] = await Promise.all([
+		youtube('videos', { part: 'snippet,contentDetails', id: ids.join(',') }),
+		db.from('practices').select('video_id').in('video_id', ids)
+	]);
+	const have = new Set(must(known).map((p) => p.video_id));
+	return { configured: true, videos: details.items.map(toSuggestion).filter((s: Suggestion) => !have.has(s.video_id)) };
+});
+
+/** One video by link or id. Works for unlisted videos too, which no list shows. */
+export const getYoutubeVideo = query(v.pipe(v.string(), v.maxLength(300)), async (link): Promise<Suggestion> => {
+	await requireMaintainer();
+	const id = videoIdFromLink(link);
+	if (!id) error(400, 'This is not a YouTube link or video id');
+	const found = await youtube('videos', { part: 'snippet,contentDetails', id });
+	if (!found.items?.[0]) error(404, 'YouTube has no video with this id, or it is private');
+	return toSuggestion(found.items[0]);
 });

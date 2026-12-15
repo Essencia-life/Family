@@ -13,6 +13,8 @@ export const variables = defineEnvVars({
 		schema: (value) => (value || 'essencia.life,essencia.family').split(',').map((d) => d.trim().toLowerCase()).filter(Boolean),
 		description: 'Comma-separated email domains whose accounts get the admin back-office. Default: essencia.life,essencia.family'
 	},
+	YOUTUBE_API_KEY: { schema: optional, description: 'YouTube Data API key. Turns on "Import from YouTube" when adding a practice (paste a link; with YOUTUBE_CHANNEL_ID also lists public videos).' },
+	YOUTUBE_CHANNEL_ID: { schema: optional, description: 'YouTube channel to import videos from: its id (UC…) or handle (@name)' },
 	STRIPE_SECRET_KEY: { schema: optional, description: 'Stripe secret key (sk_test_… / sk_live_…). Leave empty to switch payments off: every signed-in person then has access.' },
 	STRIPE_PUBLISHABLE_KEY: { schema: optional, description: 'Stripe publishable key (pk_test_… / pk_live_…) for the embedded checkout. Safe for the browser.' },
 	STRIPE_WEBHOOK_SECRET: { schema: optional, description: 'Signing secret (whsec_…) of the Stripe webhook endpoint <site>/stripe/webhook' },
