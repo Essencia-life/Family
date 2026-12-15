@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { RESOURCES, toInput, type Field } from '#lib/admin.ts';
-	import { getRow, saveRow } from '#lib/remote/admin.remote.ts';
+	import { getRow, getYoutubeSuggestions, saveRow } from '#lib/remote/admin.remote.ts';
 
 	const table = $derived(page.params.table!);
 	const key = $derived(page.params.key === 'new' ? '' : page.params.key!);
@@ -13,10 +13,27 @@
 	// One form state per entry: a shared one kept typed values when opening another entry, and saving wrote them there.
 	const save = $derived(saveRow.for(`${table}/${key || 'new' + page.url.search}`));
 	const attrs = (f: Field) => save.fields[f.name].as('text', toInput(f, row[f.name]) || (f.options?.[0] ?? ''));
+	const suggestions = $derived(table === 'practices' && !key ? await getYoutubeSuggestions() : null);
 </script>
 
 <a href="/admin/{back}" class="text-[0.85rem] underline muted">← {RESOURCES[back].label}</a>
 <h1 class="display mt-2 mb-6 text-3xl">{key ? 'Edit' : 'New'}</h1>
+
+{#if suggestions?.configured}
+	<details class="glass mb-6 max-w-2xl text-[0.85rem]" open={!page.url.search}>
+		<summary class="cursor-pointer">Import from YouTube ({suggestions.videos.length} new)</summary>
+		<ul class="mt-3 grid gap-2">
+			{#each suggestions.videos as { video_id, title, teacher, type, minutes, description, published_on } (video_id)}
+				<li>
+					<a class="underline" href="/admin/practices/new?{new URLSearchParams({ title, teacher, type, minutes: String(minutes), description, published_on, video_provider: 'youtube', video_id })}">{title}</a>
+					<span class="muted"> · {minutes} min · {published_on}</span>
+				</li>
+			{:else}
+				<li class="muted">Every recent video is already a practice.</li>
+			{/each}
+		</ul>
+	</details>
+{/if}
 
 <form class="glass grid max-w-2xl gap-4 text-[0.85rem]" {...save}>
 	<input {...save.fields._table.as('hidden', table)} />

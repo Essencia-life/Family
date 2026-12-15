@@ -36,19 +36,17 @@ export const RESOURCES: Record<string, Resource> = {
 	practices: {
 		label: 'Weekly practices',
 		key: 'id',
-		columns: ['week', 'type', 'title', 'teacher', 'starts_at'],
+		columns: ['published_on', 'type', 'title', 'teacher', 'starts_at'],
 		upcoming: { column: 'starts_at', label: 'Planned live', restLabel: 'Library' },
 		order: [
-			{ column: 'week', ascending: false },
 			{ column: 'published_on', ascending: false }
 		],
 		fields: [
-			{ name: 'week', label: 'Week', type: 'number', required: true },
 			{ name: 'type', label: 'Type', type: 'select', options: PRACTICE_TYPES, required: true },
 			{ name: 'title', label: 'Title', type: 'text', required: true },
 			{ name: 'teacher', label: 'Teacher', type: 'text', required: true },
 			{ name: 'minutes', label: 'Minutes', type: 'number', required: true },
-			{ name: 'published_on', label: 'Published on', type: 'date', required: true },
+			{ name: 'published_on', label: 'Published on', type: 'date', required: true, hint: 'Members see the calendar week of this date.' },
 			{ name: 'starts_at', label: 'Live at (Lisbon time)', type: 'datetime', nullable: true, hint: 'For a live stream: until then members see it as planned, afterwards it is the recording. Empty for an uploaded video.' },
 			{ name: 'description', label: 'Description', type: 'textarea' },
 			...VIDEO.map((f) => (f.name === 'video_id' ? { ...f, hint: 'YouTube: the part after "watch?v=". For a live stream, the id of the scheduled stream; it stays the recording.' } : f))

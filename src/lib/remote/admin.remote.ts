@@ -5,6 +5,8 @@ import { parseRow, RESOURCES } from '#lib/admin.ts';
 import { db, must } from '#lib/server/db.ts';
 import { avatarUrl } from '#lib/members.ts';
 import { isMaintainer, requireMaintainer } from '#lib/server/guard.ts';
+import { toSuggestion, type Suggestion } from '#lib/youtubeImport.ts';
+import { YOUTUBE_API_KEY, YOUTUBE_CHANNEL_ID } from '$app/env/private';
 import { getThreads } from './community.remote.ts';
 
 const table = v.picklist(Object.keys(RESOURCES));
@@ -96,4 +98,26 @@ export const getAllMembers = query(async () => {
 	return must(users)
 		.map((u) => ({ ...u, image: avatarUrl(u.id, u.image), team: isMaintainer(u.email), profile: byUser.get(u.id) }))
 		.sort((a, b) => (a.name ?? a.email ?? '').localeCompare(b.name ?? b.email ?? ''));
+});
+
+/** Latest uploads of the YouTube channel that are not a practice yet, ready to prefill the form. Empty when the import is not set up. */
+export const getYoutubeSuggestions = query(async (): Promise<{ configured: boolean; videos: Suggestion[] }> => {
+	await requireMaintainer();
+	const key = YOUTUBE_API_KEY, channel = YOUTUBE_CHANNEL_ID;
+	if (!key || !channel?.startsWith('UC')) return { configured: false, videos: [] };
+	const get = async (path: string, params: Record<string, string>) => {
+		const res = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ ...params, key })}`);
+		if (!res.ok) error(502, `YouTube answered ${res.status}`);
+		return res.json();
+	};
+	// A channel's uploads playlist has the same id as the channel, with "UU" instead of "UC".
+	const list = await get('playlistItems', { part: 'contentDetails', playlistId: `UU${channel.slice(2)}`, maxResults: '25' });
+	const ids: string[] = list.items.map((i: { contentDetails: { videoId: string } }) => i.contentDetails.videoId);
+	if (!ids.length) return { configured: true, videos: [] };
+	const [details, known] = await Promise.all([
+		get('videos', { part: 'snippet,contentDetails', id: ids.join(',') }),
+		db.from('practices').select('video_id').in('video_id', ids)
+	]);
+	const have = new Set(must(known).map((p) => p.video_id));
+	return { configured: true, videos: details.items.map(toSuggestion).filter((s: Suggestion) => !have.has(s.video_id)) };
 });

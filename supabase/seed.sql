@@ -1,15 +1,15 @@
 -- Placeholder content from the prototype. Teachers, titles and texts are examples to replace.
 -- video_id is empty everywhere: the player shows the artwork until a real video id is set.
 
-insert into public.practices (week, type, title, teacher, minutes, description, published_on) values
-  (47, 'Yoga',       'Rooting Flow',          'Mara',  22, 'A slow flow to wake the legs and the spine, ending with a long rest on the earth.', '2026-11-16'),
-  (46, 'Breathwork', 'Rising Breath',         'Juno',  15, 'Three rounds of energising breath, then stillness. Best on an empty stomach.', '2026-11-09'),
-  (45, 'Qi Gong',    'Pouring Water',         'Sana',  18, 'Gentle, flowing movements that bring the body and the mind into one rhythm.', '2026-11-02'),
-  (44, 'Meditation', 'Sitting with the Dawn', 'Tomás', 12, 'A simple seated practice. No experience needed, only a place to sit.', '2026-10-26'),
-  (43, 'Yoga',       'Hips & Hearth',         'Mara',  25, 'Long, supported holds for the hips, with time to arrive and to soften.', '2026-10-19'),
-  (42, 'Movement',   'Shake & Settle',        'Kaï',   14, 'Shaking, stretching and free movement to clear the night away.', '2026-10-12'),
-  (41, 'Breathwork', 'The Long Exhale',       'Juno',  16, 'Slow breathing that calms the nervous system before a busy day.', '2026-10-05'),
-  (40, 'Qi Gong',    'Tree and Sky',          'Sana',  20, 'Standing practice to root down and reach up, like the oaks around us.', '2026-09-28');
+insert into public.practices (type, title, teacher, minutes, description, published_on) values
+  ('Yoga',       'Rooting Flow',          'Mara',  22, 'A slow flow to wake the legs and the spine, ending with a long rest on the earth.', '2026-11-16'),
+  ('Breathwork', 'Rising Breath',         'Juno',  15, 'Three rounds of energising breath, then stillness. Best on an empty stomach.', '2026-11-09'),
+  ('Qi Gong',    'Pouring Water',         'Sana',  18, 'Gentle, flowing movements that bring the body and the mind into one rhythm.', '2026-11-02'),
+  ('Meditation', 'Sitting with the Dawn', 'Tomás', 12, 'A simple seated practice. No experience needed, only a place to sit.', '2026-10-26'),
+  ('Yoga',       'Hips & Hearth',         'Mara',  25, 'Long, supported holds for the hips, with time to arrive and to soften.', '2026-10-19'),
+  ('Movement',   'Shake & Settle',        'Kaï',   14, 'Shaking, stretching and free movement to clear the night away.', '2026-10-12'),
+  ('Breathwork', 'The Long Exhale',       'Juno',  16, 'Slow breathing that calms the nervous system before a busy day.', '2026-10-05'),
+  ('Qi Gong',    'Tree and Sky',          'Sana',  20, 'Standing practice to root down and reach up, like the oaks around us.', '2026-09-28');
 
 insert into public.courses (slug, title, blurb, level, duration, colors, position) values
   ('permaculture', 'Permaculture Foundations', 'Read the land, design with it, and grow food that looks after itself.', 'Beginner', '3 h 20', '{#3A4B39,#9db280}', 1),
@@ -33,9 +33,8 @@ update public.courses set creator = 'Essência', creator_url = 'https://essencia
 
 -- Guess: Monday and Thursday at 08:00 Lisbon time, the morning practice streamed live.
 -- Four weeks ahead from the day the seed runs; once streamed, they are recordings in the practice library.
-insert into public.practices (week, type, title, teacher, minutes, description, published_on, starts_at)
+insert into public.practices (type, title, teacher, minutes, description, published_on, starts_at)
 select
-  extract(week from d)::int,
   case extract(isodow from d) when 1 then 'Yoga' else 'Breathwork' end,
   case extract(isodow from d) when 1 then 'Monday morning practice' else 'Thursday morning practice' end,
   case extract(isodow from d) when 1 then 'Mara' else 'Juno' end,

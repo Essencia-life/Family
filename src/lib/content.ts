@@ -54,3 +54,10 @@ export const formatSession = (iso: string) =>
 
 /** Today's date in Lisbon (YYYY-MM-DD), to compare with `published_on`. */
 export const lisbonToday = (now = Date.now()) => new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' });
+
+/** ISO calendar week (1–53) of a "YYYY-MM-DD" date. */
+export function isoWeek(date: string) {
+	const d = new Date(`${date}T00:00:00Z`);
+	d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7)); // the Thursday of this week decides the year
+	return Math.ceil(((d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+}

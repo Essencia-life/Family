@@ -1,13 +1,13 @@
 import { error } from '@sveltejs/kit';
 import { query } from '$app/server';
 import * as v from 'valibot';
-import { lisbonToday } from '#lib/content.ts';
+import { isoWeek, lisbonToday } from '#lib/content.ts';
 import { db, must } from '#lib/server/db.ts';
 import { requireMember } from '#lib/server/guard.ts';
 import { visibleMembers } from '#lib/server/visible.ts';
 import { thumbnails } from '#lib/video.ts';
 
-const PRACTICE = 'id, week, type, title, teacher, minutes, description, video_provider, video_id, starts_at, published_on';
+const PRACTICE = 'id, type, title, teacher, minutes, description, video_provider, video_id, starts_at, published_on';
 
 /** A live stream that has not ended yet. Afterwards the practice is its recording in the library. */
 const planned = (p: { starts_at: string | null; minutes: number }, now = Date.now()) =>
@@ -16,13 +16,14 @@ const planned = (p: { starts_at: string | null; minutes: number }, now = Date.no
 /** Public teaser for the landing page: no videos, no descriptions. */
 export const getPreview = query(async () => {
 	const [practices, courses] = await Promise.all([
-		db.from('practices').select('id, week, type, title, teacher, minutes, video_provider, video_id').or(`starts_at.is.null,starts_at.lt.${new Date().toISOString()}`).lte('published_on', lisbonToday()).order('week', { ascending: false }).order('published_on', { ascending: false }).limit(6),
+		db.from('practices').select('id, type, title, teacher, minutes, video_provider, video_id, published_on').or(`starts_at.is.null,starts_at.lt.${new Date().toISOString()}`).lte('published_on', lisbonToday()).order('published_on', { ascending: false }).limit(6),
 		db.from('courses').select('slug, title, duration, colors, creator, lessons(count)').order('position')
 	]);
 	return {
 		// Visitors get thumbnails through /preview, never the video ids themselves.
 		practices: must(practices).map(({ video_provider, video_id, ...p }) => ({
 			...p,
+			week: isoWeek(p.published_on),
 			thumbs: thumbnails({ video_provider, video_id }).map((t, i) => ({ ...t, url: `/preview/${p.id}/${i}` }))
 		})),
 		courses: must(courses).map(({ lessons, ...c }) => ({ ...c, lessonCount: lessons[0]?.count ?? 0 }))
@@ -32,13 +33,13 @@ export const getPreview = query(async () => {
 export const getPractices = query(async () => {
 	const member = await requireMember();
 	const [practices, practised] = await Promise.all([
-		db.from('practices').select(PRACTICE).order('week', { ascending: false }).order('published_on', { ascending: false }),
+		db.from('practices').select(PRACTICE).order('published_on', { ascending: false }),
 		db.from('practised').select('practice_id').eq('user_id', member.id)
 	]);
 	const done = new Set(must(practised).map((p) => p.practice_id));
 	const today = lisbonToday();
 	// `upcoming`: not in the library yet (publish date ahead, or a live stream that has not ended).
-	return must(practices).map((p) => ({ ...p, practised: done.has(p.id), planned: planned(p), upcoming: planned(p) || p.published_on > today }));
+	return must(practices).map((p) => ({ ...p, week: isoWeek(p.published_on), practised: done.has(p.id), planned: planned(p), upcoming: planned(p) || p.published_on > today }));
 });
 
 /** The library: uploaded practices. */
