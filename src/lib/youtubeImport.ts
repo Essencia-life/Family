@@ -18,9 +18,16 @@ export function durationMinutes(iso: string) {
 	return Math.max(1, Math.round((Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0)) / 60));
 }
 
+const WITH = /\s*\bwith\s+(.+?)(\s*(?:[|(\-–—:,]|$))/i;
+
 /** "Yoga with Pieter" → "Pieter". Empty when the title names nobody. */
 export function teacherFromTitle(title: string) {
-	return /\bwith\s+(.+?)\s*(?:[|(\-–—:,]|$)/i.exec(title)?.[1] ?? '';
+	return WITH.exec(title)?.[1] ?? '';
+}
+
+/** "Yoga with Pieter" → "Yoga": the teacher has a field of their own. */
+export function titleWithoutTeacher(title: string) {
+	return title.replace(WITH, '$2').trim() || title;
 }
 
 /** The practice type named in the title ("Morning Yoga with Pieter" → "Yoga"), else empty. */
@@ -37,7 +44,7 @@ type Video = {
 
 export const toSuggestion = (v: Video): Suggestion => ({
 	video_id: v.id,
-	title: v.snippet.title,
+	title: titleWithoutTeacher(v.snippet.title),
 	teacher: teacherFromTitle(v.snippet.title),
 	type: typeFromTitle(v.snippet.title),
 	minutes: durationMinutes(v.contentDetails.duration),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { videoIdFromLink, durationMinutes, teacherFromTitle, typeFromTitle } from './youtubeImport';
+import { titleWithoutTeacher, videoIdFromLink, durationMinutes, teacherFromTitle, typeFromTitle } from './youtubeImport';
 import { isoWeek } from './content';
 
 describe('YouTube import', () => {
@@ -13,6 +13,9 @@ describe('YouTube import', () => {
 		expect(teacherFromTitle('Yoga with Pieter')).toBe('Pieter');
 		expect(teacherFromTitle('Morning Yoga with Nadine | Essência')).toBe('Nadine');
 		expect(teacherFromTitle('Sunrise at the land')).toBe('');
+		expect(titleWithoutTeacher('Yoga with Pieter')).toBe('Yoga');
+		expect(titleWithoutTeacher('Morning Yoga with Nadine | Essência')).toBe('Morning Yoga | Essência');
+		expect(titleWithoutTeacher('Sunrise')).toBe('Sunrise');
 		expect(typeFromTitle('Morning Yoga with Pieter')).toBe('Yoga');
 		expect(typeFromTitle('Sunrise')).toBe('');
 	});
