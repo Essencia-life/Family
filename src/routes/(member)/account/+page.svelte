@@ -1,10 +1,12 @@
 <script lang="ts">
+	import type { PageProps } from './$types';
 	import { page } from '$app/state';
 	import PhotoUpload from '#lib/components/PhotoUpload.svelte';
 	import { COUNTRIES, INTERESTS, VISITS, countryName } from '#lib/members.ts';
 	import { PRICES } from '#lib/pricing.ts';
 	import { getAccount, updateName, updateProfile } from '#lib/remote/account.remote.ts';
 
+	let { form }: PageProps = $props();
 	const account = $derived(await getAccount());
 	const m = $derived(account.membership);
 	// Fill the profile form once with what is saved.
@@ -34,14 +36,25 @@
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<div>
 						<p class="display text-xl">Essência Family, {m.plan}</p>
-						{#if renews}<p class="muted text-[0.85rem]">Renews on {renews} · €{m.plan === 'yearly' ? PRICES.yearly : PRICES.monthly}</p>{/if}
+						{#if renews}<p class="muted text-[0.85rem]">{m.ending ? 'Ends on' : 'Renews on'} {renews} · {(m.amount ?? PRICES[m.plan as 'monthly' | 'yearly']) === 0 ? 'free' : `€${m.amount ?? PRICES[m.plan as 'monthly' | 'yearly']}`}</p>{/if}
 					</div>
 					<span class="chip">{m.status.replace('_', ' ')}</span>
 				</div>
+				{#if form?.portalError}<p class="issue mt-3">{form.portalError}</p>{/if}
+				<div class="mt-4 flex gap-3">
+					{#if m.billing}
+						<form method="POST" action="?/portal"><button class="btn btn-ghost btn-sm">Manage membership</button></form>
+					{/if}
+					{#if m.status === 'canceled'}<a class="btn btn-amber btn-sm" href="/join">Rejoin</a>{/if}
+				</div>
 			{:else}
-				<!-- shortcut: billing buttons appear once payments are connected. -->
 				<p class="display text-xl">Remember member</p>
-				<p class="muted text-[0.85rem]">Payments are not set up yet, so your access is free for now.</p>
+				{#if account.payments && !account.maintainer}
+					<p class="muted mb-3 text-[0.85rem]">You are not a member yet.</p>
+					<a class="btn btn-amber btn-sm" href="/join">Become a member</a>
+				{:else}
+					<p class="muted text-[0.85rem]">Your access is free for now.</p>
+				{/if}
 			{/if}
 		</div>
 
