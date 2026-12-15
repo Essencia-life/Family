@@ -38,10 +38,20 @@
 					</div>
 					<span class="chip">{m.status.replace('_', ' ')}</span>
 				</div>
+				<div class="mt-4 flex gap-3">
+					{#if m.billing}
+						<form method="POST" action="?/portal"><button class="btn btn-ghost btn-sm">Manage membership</button></form>
+					{/if}
+					{#if m.status === 'canceled'}<a class="btn btn-amber btn-sm" href="/join">Rejoin</a>{/if}
+				</div>
 			{:else}
-				<!-- shortcut: billing buttons appear once payments are connected. -->
 				<p class="display text-xl">Remember member</p>
-				<p class="muted text-[0.85rem]">Payments are not set up yet, so your access is free for now.</p>
+				{#if account.payments && !account.maintainer}
+					<p class="muted mb-3 text-[0.85rem]">You are not a member yet.</p>
+					<a class="btn btn-amber btn-sm" href="/join">Become a member</a>
+				{:else}
+					<p class="muted text-[0.85rem]">Your access is free for now.</p>
+				{/if}
 			{/if}
 		</div>
 

@@ -5,24 +5,26 @@ import { PHOTO_TYPES, sniffPhoto } from '#lib/image.ts';
 import { COUNTRIES, INTERESTS, VISITS, avatarUrl } from '#lib/members.ts';
 import { db, must } from '#lib/server/db.ts';
 import { avatars, setPhoto } from '#lib/server/photo.ts';
-import { requireMember } from '#lib/server/guard.ts';
+import { PAYMENTS, requireUser } from '#lib/server/guard.ts';
 
 export const getAccount = query(async () => {
-	const member = await requireMember();
-	const membership = must(
-		await db.from('memberships').select('plan, status, renews_on').eq('user_id', member.id).maybeSingle()
+	const member = await requireUser();
+	const row = must(
+		await db.from('memberships').select('plan, status, renews_on, stripe_customer_id').eq('user_id', member.id).maybeSingle()
 	);
+	// The customer id stays on the server; the page only learns whether there is a billing portal to open.
+	const membership = row && { plan: row.plan, status: row.status, renews_on: row.renews_on, billing: !!row.stripe_customer_id };
 	const [user, profile] = await Promise.all([
 		db.schema('next_auth').from('users').select('image').eq('id', member.id).single(),
 		db.from('profiles').select('country, visited, interests, show_in_overview, show_practices, show_moon').eq('user_id', member.id).maybeSingle()
 	]);
-	return { ...member, image: avatarUrl(member.id, must(user).image), membership, profile: must(profile) };
+	return { ...member, payments: PAYMENTS, image: avatarUrl(member.id, must(user).image), membership, profile: must(profile) };
 });
 
 export const updateName = form(
 	v.object({ name: v.pipe(v.string(), v.trim(), v.nonEmpty('Please enter your name'), v.maxLength(100)) }),
 	async ({ name }) => {
-		const member = await requireMember();
+		const member = await requireUser();
 		must(await db.schema('next_auth').from('users').update({ name }).eq('id', member.id));
 		await getAccount().refresh();
 		return { saved: true };
@@ -40,7 +42,7 @@ export const updateProfile = form(
 		show_moon: v.optional(v.boolean(), false)
 	}),
 	async ({ lives_in, visited, ...rest }) => {
-		const member = await requireMember();
+		const member = await requireUser();
 		must(await db.from('profiles').upsert({ user_id: member.id, country: lives_in || null, visited: visited || null, ...rest }));
 		await getAccount().refresh();
 		return { saved: true };
@@ -51,7 +53,7 @@ export const updateProfile = form(
 export const uploadPhoto = form(
 	v.object({ photo: v.pipe(v.file('Please choose a photo'), v.maxSize(300_000, 'The photo is too big')) }),
 	async ({ photo }) => {
-		const member = await requireMember();
+		const member = await requireUser();
 		const type = sniffPhoto(new Uint8Array(await photo.slice(0, 12).arrayBuffer()));
 		if (!type) error(400, 'The photo must be a WebP or JPEG');
 		const key = `${member.id}/${Date.now()}.${type}`; // a new key per upload, so browsers never show the old photo from cache
@@ -64,7 +66,7 @@ export const uploadPhoto = form(
 );
 
 export const removePhoto = command(async () => {
-	const member = await requireMember();
+	const member = await requireUser();
 	await setPhoto(member.id, null);
 	await getAccount().refresh();
 });

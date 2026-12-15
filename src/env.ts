@@ -13,5 +13,11 @@ export const variables = defineEnvVars({
 		schema: (value) => (value || 'essencia.life,essencia.family').split(',').map((d) => d.trim().toLowerCase()).filter(Boolean),
 		description: 'Comma-separated email domains whose accounts get the admin back-office. Default: essencia.life,essencia.family'
 	},
+	STRIPE_SECRET_KEY: { schema: optional, description: 'Stripe secret key (sk_test_… / sk_live_…). Leave empty to switch payments off: every signed-in person then has access.' },
+	STRIPE_WEBHOOK_SECRET: { schema: optional, description: 'Signing secret (whsec_…) of the Stripe webhook endpoint <site>/stripe/webhook' },
+	STRIPE_PRICE_MONTHLY: { schema: optional, description: 'Stripe price id (price_…) of the €11 monthly price' },
+	STRIPE_PRICE_YEARLY: { schema: optional, description: 'Stripe price id (price_…) of the €111 yearly price' },
+	STRIPE_COUPON_EARLY_MONTHLY: { schema: optional, description: 'Stripe coupon id: €3 off, forever (early bird €8/month). Optional.' },
+	STRIPE_COUPON_EARLY_YEARLY: { schema: optional, description: 'Stripe coupon id: €23 off, forever (early bird €88/year). Optional.' },
 	AUTH_EMAIL_FROM: { schema: optional, description: 'Sender address for magic links, e.g. "Essência Family <family@essencia.life>"' }
 });
