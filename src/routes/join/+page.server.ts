@@ -1,5 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { STRIPE_COUPON_EARLY_MONTHLY, STRIPE_COUPON_EARLY_YEARLY, STRIPE_PRICE_MONTHLY, STRIPE_PRICE_YEARLY } from '$app/env/private';
+import { STRIPE_PUBLISHABLE_KEY, STRIPE_COUPON_EARLY_MONTHLY, STRIPE_COUPON_EARLY_YEARLY, STRIPE_PRICE_MONTHLY, STRIPE_PRICE_YEARLY } from '$app/env/private';
 import { EARLY_BIRD, PRICES } from '#lib/pricing.ts';
 import { db } from '#lib/server/db.ts';
 import { PAYMENTS, hasAccess } from '#lib/server/guard.ts';
@@ -50,9 +50,10 @@ export const actions: Actions = {
 			customer_email: user.email ?? undefined,
 			client_reference_id: user.id,
 			subscription_data: { metadata: { user_id: user.id, ...(early && { early_bird: '1' }) } },
-			success_url: `${url.origin}/join/done?session_id={CHECKOUT_SESSION_ID}`,
-			cancel_url: `${url.origin}/join?plan=${chosen}`
+			// The form is shown on our own page; Stripe sends people to return_url once it is done.
+			ui_mode: 'embedded_page',
+			return_url: `${url.origin}/join/done?session_id={CHECKOUT_SESSION_ID}`
 		});
-		redirect(303, session.url!);
+		return { plan: chosen, code, clientSecret: session.client_secret!, publishableKey: STRIPE_PUBLISHABLE_KEY! };
 	}
 };

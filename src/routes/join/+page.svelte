@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { loadStripe } from '@stripe/stripe-js';
 	import { PRICES } from '#lib/pricing.ts';
 	import type { ActionData, PageProps } from './$types';
 
@@ -6,6 +7,17 @@
 	let chosen = $state<'monthly' | 'yearly'>('yearly');
 	$effect(() => {
 		chosen = (form?.plan ?? data.plan) as 'monthly' | 'yearly';
+	});
+	let checkout = $state<HTMLElement>();
+	$effect(() => {
+		if (!form?.clientSecret || !checkout) return;
+		const secret = form.clientSecret;
+		const mounted = loadStripe(form.publishableKey).then(async (stripe) => {
+			const embedded = await stripe!.createEmbeddedCheckoutPage({ clientSecret: secret });
+			embedded.mount(checkout!);
+			return embedded;
+		});
+		return () => void mounted.then((embedded) => embedded.destroy());
 	});
 	const price = $derived(
 		data.earlyBird ? PRICES.earlyBird[chosen] : PRICES[chosen]
@@ -17,6 +29,10 @@
 		<p class="eyebrow mb-2">Join</p>
 		<h1 class="display mb-6 text-4xl">Become a <span class="accent">remember member.</span></h1>
 
+		{#if form?.clientSecret}
+			<div bind:this={checkout}></div>
+			<a class="muted mt-4 inline-block text-[0.85rem]" href="/join?plan={form.plan}">Back</a>
+		{:else}
 		<form method="POST" class="glass glow flex flex-col gap-5">
 			<div class="grid grid-cols-2 gap-3">
 				{#each ['monthly', 'yearly'] as const as p (p)}
@@ -41,5 +57,6 @@
 			<button class="btn btn-amber justify-center">Continue to checkout · €{price}</button>
 			<p class="muted text-[0.8rem]">With a free code you don't need a card. You can cancel any time in your account.</p>
 		</form>
+		{/if}
 	</div>
 </div>
