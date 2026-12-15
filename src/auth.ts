@@ -2,7 +2,6 @@ import { SvelteKitAuth } from '@auth/sveltekit';
 import { SupabaseAdapter } from '@auth/supabase-adapter';
 import Google from '@auth/sveltekit/providers/google';
 import Resend from '@auth/sveltekit/providers/resend';
-import { cancelDeletion } from '#lib/server/deletion.ts';
 import {
 	AUTH_EMAIL_FROM,
 	AUTH_GOOGLE_ID,
@@ -30,10 +29,6 @@ export const { handle, signIn, signOut } = SvelteKitAuth({
 	providers,
 	// Our own pages in the app's look instead of the default Auth.js UI (src/routes/login).
 	pages: { signIn: '/login', verifyRequest: '/login/check-email', error: '/login/error' },
-	events: {
-		// Logging in during the grace period takes back a deletion request.
-		signIn: ({ user }) => (user.id ? cancelDeletion(user.id) : undefined)
-	},
 	callbacks: {
 		session({ session, user }) {
 			session.user.id = user.id;

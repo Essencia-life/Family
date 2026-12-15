@@ -11,7 +11,12 @@ export async function requestDeletion(id: string) {
 	must(await db.schema('next_auth').from('sessions').delete().eq('userId', id));
 }
 
-/** Logging in again takes the request back. */
+/** True while the account waits for deletion. */
+export async function isMarkedForDeletion(id: string) {
+	return !!must(await db.from('profiles').select('deletion_requested_at').eq('user_id', id).maybeSingle())?.deletion_requested_at;
+}
+
+/** Takes the request back (the member confirms on /restore). */
 export async function cancelDeletion(id: string) {
 	must(await db.from('profiles').update({ deletion_requested_at: null }).eq('user_id', id).not('deletion_requested_at', 'is', null));
 }

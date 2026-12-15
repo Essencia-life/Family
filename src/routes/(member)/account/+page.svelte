@@ -146,7 +146,7 @@
 				<form method="POST" action="?/delete" class="glass mt-3 max-w-md">
 					<p class="mb-3">
 						Your account is marked for deletion and you are logged out. After {GRACE_DAYS} days we delete your profile, photo, posts, progress and membership for good.
-						Log in again before then to keep it. Payment records stay with our payment provider, as tax law requires.
+						Log in again before then and you can restore it. Payment records stay with our payment provider, as tax law requires.
 					</p>
 					{#if form?.deleteError}<p class="issue mb-3">{form.deleteError}</p>{/if}
 					<button class="btn btn-amber btn-sm">Yes, delete my account</button>

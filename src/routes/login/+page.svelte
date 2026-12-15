@@ -12,7 +12,7 @@
 <p class="muted mb-7 text-[0.88rem]">We send you a link by email, no password needed.</p>
 
 {#if data.deleted}
-	<p class="glass mb-5 text-[0.88rem]">Your account is marked for deletion and will be removed in {GRACE_DAYS} days. Changed your mind? Just log in again before then.</p>
+	<p class="glass mb-5 text-[0.88rem]">Your account is marked for deletion and will be removed in {GRACE_DAYS} days. Changed your mind? Log in again before then and you can restore it.</p>
 {/if}
 
 {#if data.error}
