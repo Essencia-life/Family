@@ -11,7 +11,7 @@ export function stripe() {
 
 /** Copies a subscription into public.memberships. Safe to run any number of times and in any order. */
 export async function syncSubscription(id: string) {
-	const sub = await stripe().subscriptions.retrieve(id);
+	const sub = await stripe().subscriptions.retrieve(id, { expand: ['latest_invoice'] });
 	const customer = typeof sub.customer === 'string' ? sub.customer : sub.customer.id;
 	let userId = sub.metadata.user_id;
 	if (!userId) {
@@ -25,6 +25,8 @@ export async function syncSubscription(id: string) {
 		plan: item.price.recurring?.interval === 'year' ? 'yearly' : 'monthly',
 		status,
 		renews_on: new Date(item.current_period_end * 1000).toISOString().slice(0, 10),
+		// What the member pays, discounts included (the latest invoice), so the account page shows the real price.
+		amount_cents: typeof sub.latest_invoice === 'object' && sub.latest_invoice ? sub.latest_invoice.total : null,
 		stripe_customer_id: customer,
 		stripe_subscription_id: sub.id
 	};

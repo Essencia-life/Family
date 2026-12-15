@@ -36,7 +36,7 @@
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<div>
 						<p class="display text-xl">Essência Family, {m.plan}</p>
-						{#if renews}<p class="muted text-[0.85rem]">Renews on {renews} · €{m.plan === 'yearly' ? PRICES.yearly : PRICES.monthly}</p>{/if}
+						{#if renews}<p class="muted text-[0.85rem]">Renews on {renews} · {(m.amount ?? PRICES[m.plan as 'monthly' | 'yearly']) === 0 ? 'free' : `€${m.amount ?? PRICES[m.plan as 'monthly' | 'yearly']}`}</p>{/if}
 					</div>
 					<span class="chip">{m.status.replace('_', ' ')}</span>
 				</div>

@@ -10,10 +10,10 @@ import { PAYMENTS, requireUser } from '#lib/server/guard.ts';
 export const getAccount = query(async () => {
 	const member = await requireUser();
 	const row = must(
-		await db.from('memberships').select('plan, status, renews_on, stripe_customer_id').eq('user_id', member.id).maybeSingle()
+		await db.from('memberships').select('plan, status, renews_on, amount_cents, stripe_customer_id').eq('user_id', member.id).maybeSingle()
 	);
 	// The customer id stays on the server; the page only learns whether there is a billing portal to open.
-	const membership = row && { plan: row.plan, status: row.status, renews_on: row.renews_on, billing: !!row.stripe_customer_id };
+	const membership = row && { plan: row.plan, status: row.status, renews_on: row.renews_on, amount: row.amount_cents == null ? null : row.amount_cents / 100, billing: !!row.stripe_customer_id };
 	const [user, profile] = await Promise.all([
 		db.schema('next_auth').from('users').select('image').eq('id', member.id).single(),
 		db.from('profiles').select('country, visited, interests, show_in_overview, show_practices, show_moon').eq('user_id', member.id).maybeSingle()
