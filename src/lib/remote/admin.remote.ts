@@ -104,14 +104,17 @@ export const getAllMembers = query(async () => {
 export const getYoutubeSuggestions = query(async (): Promise<{ configured: boolean; videos: Suggestion[] }> => {
 	await requireMaintainer();
 	const key = YOUTUBE_API_KEY, channel = YOUTUBE_CHANNEL_ID;
-	if (!key || !channel?.startsWith('UC')) return { configured: false, videos: [] };
+	if (!key || !channel) return { configured: false, videos: [] };
 	const get = async (path: string, params: Record<string, string>) => {
 		const res = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ ...params, key })}`);
-		if (!res.ok) error(502, `YouTube answered ${res.status}`);
+		if (!res.ok) error(502, `YouTube: ${(await res.json().catch(() => null))?.error?.message ?? res.status}`);
 		return res.json();
 	};
-	// A channel's uploads playlist has the same id as the channel, with "UU" instead of "UC".
-	const list = await get('playlistItems', { part: 'contentDetails', playlistId: `UU${channel.slice(2)}`, maxResults: '25' });
+	// The channel setting is a channel id (UC…) or a handle (@name).
+	const found = await get('channels', { part: 'contentDetails', ...(channel.startsWith('@') ? { forHandle: channel } : { id: channel }) });
+	const uploads = found.items?.[0]?.contentDetails.relatedPlaylists.uploads;
+	if (!uploads) error(502, `YouTube: channel "${channel}" not found. Use its id (UC…) or handle (@name).`);
+	const list = await get('playlistItems', { part: 'contentDetails', playlistId: uploads, maxResults: '25' });
 	const ids: string[] = list.items.map((i: { contentDetails: { videoId: string } }) => i.contentDetails.videoId);
 	if (!ids.length) return { configured: true, videos: [] };
 	const [details, known] = await Promise.all([
