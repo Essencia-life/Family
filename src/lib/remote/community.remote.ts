@@ -101,7 +101,7 @@ export const getMembers = query(async (): Promise<MemberProfile[]> => {
 	// shortcut: reads everyone in one go (Supabase caps a query at 1000 rows); page it when the community outgrows that.
 	const [users, profiles, practised, rsvps] = await Promise.all([
 		db.schema('next_auth').from('users').select('id, name, email, image'),
-		db.from('profiles').select('user_id, country, visited, interests, show_in_overview, show_practices, show_moon'),
+		db.from('profiles').select('user_id, country, visited, interests, show_in_overview, show_practices, show_moon, deletion_requested_at'),
 		db.from('practised').select('user_id'),
 		db.from('circle_rsvps').select('user_id').eq('circle_on', nextNewMoons(1)[0])
 	]);
@@ -111,7 +111,7 @@ export const getMembers = query(async (): Promise<MemberProfile[]> => {
 	const coming = new Set(must(rsvps).map((r) => r.user_id));
 	return must(users)
 		.filter((u) => !isMaintainer(u.email)) // the team's own accounts are test users and admins
-		.filter((u) => byUser.get(u.id)?.show_in_overview !== false)
+		.filter((u) => byUser.get(u.id)?.show_in_overview !== false && !byUser.get(u.id)?.deletion_requested_at) // marked for deletion: gone from the overview
 		.map((u) => {
 			const p = byUser.get(u.id);
 			return {

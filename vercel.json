@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "delete-accounts": { "schedule": "0 3 * * *", "path": "/cron/delete-accounts", "requestMethod": "GET" }
+  }
+}
