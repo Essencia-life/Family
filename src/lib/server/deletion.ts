@@ -11,9 +11,15 @@ export async function requestDeletion(id: string) {
 	must(await db.schema('next_auth').from('sessions').delete().eq('userId', id));
 }
 
+/** When the account will be deleted, or null if it is not marked. */
+export async function deletionDate(id: string) {
+	const at = must(await db.from('profiles').select('deletion_requested_at').eq('user_id', id).maybeSingle())?.deletion_requested_at;
+	return at ? new Date(new Date(at).getTime() + GRACE_DAYS * 864e5) : null;
+}
+
 /** True while the account waits for deletion. */
 export async function isMarkedForDeletion(id: string) {
-	return !!must(await db.from('profiles').select('deletion_requested_at').eq('user_id', id).maybeSingle())?.deletion_requested_at;
+	return !!(await deletionDate(id));
 }
 
 /** Takes the request back (the member confirms on /restore). */
