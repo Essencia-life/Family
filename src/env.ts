@@ -22,6 +22,6 @@ export const variables = defineEnvVars({
 	STRIPE_PRICE_YEARLY: { schema: optional, description: 'Stripe price id (price_…) of the €111 yearly price' },
 	STRIPE_COUPON_EARLY_MONTHLY: { schema: optional, description: 'Stripe coupon id: €3 off, forever (early bird €8/month). Optional.' },
 	STRIPE_COUPON_EARLY_YEARLY: { schema: optional, description: 'Stripe coupon id: €23 off, forever (early bird €88/year). Optional.' },
-	CRON_SECRET: { schema: optional, description: 'Random string (e.g. `openssl rand -hex 32`). Vercel Cron sends it to /cron/delete-accounts, which deletes accounts after the grace period.' },
+	CRON_SECRET: { schema: optional, description: 'Random string (e.g. `openssl rand -hex 32`). the Vercel Schedule sends it to /cron/delete-accounts, which deletes accounts after the grace period.' },
 	AUTH_EMAIL_FROM: { schema: optional, description: 'Sender address for magic links, e.g. "Essência Family <family@essencia.life>"' }
 });
