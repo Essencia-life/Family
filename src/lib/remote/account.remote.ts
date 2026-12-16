@@ -40,14 +40,25 @@ export const updateProfile = form(
 		// Not called `country`: browsers recognise that name and autofill their saved address into it.
 		lives_in: v.picklist(['', ...COUNTRIES]),
 		visited: v.picklist(['', ...Object.keys(VISITS)]),
-		interests: v.optional(v.array(v.picklist(INTERESTS)), []),
+		interests: v.optional(v.array(v.picklist(INTERESTS)), [])
+	}),
+	async ({ lives_in, visited, interests }) => {
+		const member = await requireUser();
+		must(await db.from('profiles').upsert({ user_id: member.id, country: lives_in || null, visited: visited || null, interests }));
+		await getAccount().refresh();
+		return { saved: true };
+	}
+);
+
+export const updatePrivacy = form(
+	v.object({
 		show_in_overview: v.optional(v.boolean(), false),
 		show_practices: v.optional(v.boolean(), false),
 		show_moon: v.optional(v.boolean(), false)
 	}),
-	async ({ lives_in, visited, ...rest }) => {
+	async (flags) => {
 		const member = await requireUser();
-		must(await db.from('profiles').upsert({ user_id: member.id, country: lives_in || null, visited: visited || null, ...rest }));
+		must(await db.from('profiles').upsert({ user_id: member.id, ...flags }));
 		await getAccount().refresh();
 		return { saved: true };
 	}

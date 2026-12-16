@@ -5,7 +5,7 @@
 	import { COUNTRIES, INTERESTS, VISITS, countryName } from '#lib/members.ts';
 	import { GRACE_DAYS } from '#lib/deletion.ts';
 	import { PRICES } from '#lib/pricing.ts';
-	import { getAccount, updateName, updateProfile } from '#lib/remote/account.remote.ts';
+	import { getAccount, updateName, updatePrivacy, updateProfile } from '#lib/remote/account.remote.ts';
 
 	let { form }: PageProps = $props();
 	const account = $derived(await getAccount());
@@ -16,9 +16,9 @@
 		if (seeded) return;
 		seeded = true;
 		const p = account.profile;
-		updateProfile.fields.set({ lives_in: p?.country ?? '', visited: p?.visited ?? '', interests: (p?.interests ?? []) as (typeof INTERESTS)[number][],
-			// Everything is visible until a member switches it off.
-			show_in_overview: p?.show_in_overview ?? true, show_practices: p?.show_practices ?? true, show_moon: p?.show_moon ?? true });
+		updateProfile.fields.set({ lives_in: p?.country ?? '', visited: p?.visited ?? '', interests: (p?.interests ?? []) as (typeof INTERESTS)[number][] });
+		// Everything is visible until a member switches it off.
+		updatePrivacy.fields.set({ show_in_overview: p?.show_in_overview ?? true, show_practices: p?.show_practices ?? true, show_moon: p?.show_moon ?? true });
 	});
 	const sortedCountries = [...COUNTRIES].sort((a, b) => countryName(a).localeCompare(countryName(b)));
 	const renews = $derived(m?.renews_on && new Date(m.renews_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
@@ -91,7 +91,7 @@
 			})}
 		>
 			<p class="display mb-1 text-xl">About you</p>
-			<p class="muted mb-3 text-[0.85rem]">Shown to other members in the members overview.</p>
+			<p class="muted mb-3 text-[0.85rem]">Shown to other members in the members overview, unless you hide yourself under Privacy.</p>
 			<div class="flex flex-col gap-4 text-[0.85rem]">
 				<label class="flex flex-col gap-1">
 					Where do you live?
@@ -115,18 +115,29 @@
 						{/each}
 					</div>
 				</fieldset>
-				<fieldset>
-					<legend class="mb-2">What other members can see</legend>
-					<div class="flex flex-col gap-2">
-						<label class="flex items-center gap-2"><input {...updateProfile.fields.show_in_overview.as('checkbox')} /> Show me in the members overview</label>
-						<label class="flex items-center gap-2"><input {...updateProfile.fields.show_practices.as('checkbox')} /> Show my face on practice pages</label>
-						<label class="flex items-center gap-2"><input {...updateProfile.fields.show_moon.as('checkbox')} /> Show when I announce I am coming to a new moon circle (my face on the moon card, a tag in the overview)</label>
-					</div>
-				</fieldset>
 			</div>
 			<div class="mt-4 flex items-center gap-3">
 				<button class="btn btn-amber btn-sm" disabled={updateProfile.pending > 0}>Save</button>
 				{#if updateProfile.result?.saved}<span class="muted text-[0.8rem]">Saved</span>{/if}
+			</div>
+		</form>
+
+		<form
+			class="glass mb-5"
+			{...updatePrivacy.enhance(async ({ submit }) => {
+				await submit();
+			})}
+		>
+			<p class="display mb-1 text-xl">Privacy</p>
+			<p class="muted mb-3 text-[0.85rem]">Choose what other members can see about you.</p>
+			<div class="flex flex-col gap-2 text-[0.85rem]">
+				<label class="flex items-center gap-2"><input {...updatePrivacy.fields.show_in_overview.as('checkbox')} /> Show me in the members overview</label>
+				<label class="flex items-center gap-2"><input {...updatePrivacy.fields.show_practices.as('checkbox')} /> Show my face on practice pages</label>
+				<label class="flex items-center gap-2"><input {...updatePrivacy.fields.show_moon.as('checkbox')} /> Show when I announce I am coming to a new moon circle (my face on the moon card, a tag in the overview)</label>
+			</div>
+			<div class="mt-4 flex items-center gap-3">
+				<button class="btn btn-amber btn-sm" disabled={updatePrivacy.pending > 0}>Save</button>
+				{#if updatePrivacy.result?.saved}<span class="muted text-[0.8rem]">Saved</span>{/if}
 			</div>
 		</form>
 
