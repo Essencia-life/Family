@@ -136,7 +136,7 @@
 			<a class="btn btn-ghost btn-sm" href="/account/export" download>Download my data</a>
 		</div>
 
-		<div class="flex flex-wrap items-center gap-3">
+		<div class="flex flex-wrap items-start gap-3">
 			<form method="POST" action="?/logout">
 				<input type="hidden" name="redirectTo" value="/" />
 				<button class="btn btn-ghost btn-sm">Log out</button>
