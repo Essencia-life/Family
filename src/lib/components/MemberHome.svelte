@@ -78,8 +78,8 @@
 				<button class="flex w-full items-center gap-5 text-left" aria-expanded={open} onclick={toggle}>
 					<Ring pct={Math.min(100, Math.round((rhythm.thisMonth / rhythm.cells.length) * 100))} class="h-[68px] w-[68px] shrink-0" />
 					<span class="grow">
-						<span class="meta mt-0! block">Your mornings · this month</span>
-						<span class="display block text-xl">{rhythm.thisMonth === 1 ? '1 morning' : `${rhythm.thisMonth} mornings`}</span>
+						<span class="meta mt-0! block">Your mornings</span>
+						<span class="display block text-xl">{rhythm.thisMonth} this month</span>
 						<span class="mt-1 flex gap-1" aria-hidden="true">{#each rhythm.recent as d, i (i)}<i class="rd" class:on={d.on} class:today={d.today}></i>{/each}</span>
 					</span>
 					<span class="chev" aria-hidden="true">⌄</span>
