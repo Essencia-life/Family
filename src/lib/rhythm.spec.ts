@@ -10,6 +10,8 @@ describe('rhythm', () => {
 		expect(r.cells).toHaveLength(30);
 		expect(r.cells[25]).toMatchObject({ on: true, today: true });
 		expect(r.cells[26].future).toBe(true);
+		expect(r.recent.filter((d) => d.on)).toHaveLength(2);
+		expect(r.recent[13]).toMatchObject({ on: true, today: true });
 		expect(r.thisMonth).toBe(2);
 		expect(r.total).toBe(3);
 		expect(r.milestones.filter((x) => x.reached).map((x) => x.n)).toEqual([1]);

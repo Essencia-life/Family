@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { flushSync } from 'svelte';
 	import { page } from '$app/state';
 	import { greeting } from '#lib/greeting.ts';
 	import { ART, formatSession, gradient } from '#lib/content.ts';
@@ -6,6 +7,7 @@
 	import CourseCard from '#lib/components/CourseCard.svelte';
 	import Moon from '#lib/components/Moon.svelte';
 	import PlayIcon from '#lib/components/PlayIcon.svelte';
+	import Ring from '#lib/components/Ring.svelte';
 	import PracticeCard from '#lib/components/PracticeCard.svelte';
 	import { getCircles } from '#lib/remote/community.remote.ts';
 	import { getCourses, getLibrary, getLiveSessions } from '#lib/remote/content.remote.ts';
@@ -16,6 +18,13 @@
 	const [practices, courses, circles, live, rhythm] = $derived(
 		await Promise.all([getLibrary(), getCourses(), getCircles(), getLiveSessions(), getRhythm()])
 	);
+	let open = $state(false);
+	// The card morphs into the big view (view transition); without support it just switches.
+	const toggle = () => {
+		const go = () => flushSync(() => (open = !open));
+		if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go);
+		else go();
+	};
 	const nextLive = $derived(live[0]);
 	const latest = $derived(practices[0]);
 	const art = $derived(ART[latest?.type] ?? ART.Yoga);
@@ -30,11 +39,9 @@
 
 <div class="py-10">
 	<div class="wrap">
-		<div class="mb-8 flex flex-wrap items-end justify-between gap-6">
-			<div>
-				<p class="eyebrow mb-2">{hello}</p>
-				<h1 class="display text-4xl md:text-5xl">Last morning <span class="accent">practice.</span></h1>
-			</div>
+		<div class="mb-8">
+			<p class="eyebrow mb-2">{hello}</p>
+			<h1 class="display text-4xl md:text-5xl">Last morning <span class="accent">practice.</span></h1>
 		</div>
 
 		{#if latest}
@@ -67,34 +74,42 @@
 					<span class="font-accent text-[1.1rem] text-hi italic">{inDays(daysTo(circles.next))}{circles.theme ? ` · ${circles.theme.theme}` : ''}</span>
 				</span>
 			</a>
-		</div>
-
-		<div class="glass mt-5 grid gap-8 md:grid-cols-[auto_1fr]">
-			<div>
-				<p class="meta mt-0! mb-3">Your mornings · {rhythm.month}</p>
-				<div class="cal">
-					{#each ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as w, i (i)}<span class="wd">{w}</span>{/each}
-					{#each { length: rhythm.lead } as _, i (i)}<span></span>{/each}
-					{#each rhythm.cells as c (c.n)}<span class="cd" class:on={c.on} class:today={c.today} class:future={c.future}>{c.n}</span>{/each}
-				</div>
-			</div>
-			<div class="flex flex-col gap-5">
-				<div>
-					<p class="display text-3xl">{rhythm.thisMonth} {rhythm.thisMonth === 1 ? 'morning' : 'mornings'} <span class="accent">this month</span></p>
-					<p class="muted text-[0.88rem]">{rhythm.total} {rhythm.total === 1 ? 'day' : 'days'} of practice in all. Every day counts once, however many videos you do.</p>
-				</div>
-				<div class="flex flex-wrap gap-2">
-					{#each rhythm.milestones as m (m.n)}<span class="chip" class:opacity-40={!m.reached}>{m.reached ? '✓' : ''} {m.n} {m.n === 1 ? 'day' : 'days'}</span>{/each}
-				</div>
-				{#if rhythm.favourites.length}
+			<div class="glass mornings" class:open style="view-transition-name: mornings">
+				<button class="flex w-full items-center gap-5 text-left" aria-expanded={open} onclick={toggle}>
+					<Ring pct={Math.min(100, Math.round((rhythm.thisMonth / rhythm.cells.length) * 100))} class="h-[68px] w-[68px] shrink-0" />
+					<span class="grow">
+						<span class="meta mt-0! block">Your mornings · this month</span>
+						<span class="display block text-xl">{rhythm.thisMonth === 1 ? '1 morning' : `${rhythm.thisMonth} mornings`}</span>
+						<span class="mt-1 flex gap-1" aria-hidden="true">{#each rhythm.recent as d, i (i)}<i class="rd" class:on={d.on} class:today={d.today}></i>{/each}</span>
+					</span>
+					<span class="chev" aria-hidden="true">⌄</span>
+				</button>
+				{#if open}
+				<div class="mt-8 grid gap-8 md:grid-cols-[auto_1fr]">
 					<div>
-						<p class="meta mt-0! mb-2">Your favourites</p>
-						<ul class="flex flex-col gap-1.5">
-							{#each rhythm.favourites as f (f.id)}<li><a class="link" href="/practice/{f.id}">{f.title}</a> <span class="muted text-[0.84rem]">· {f.times}×</span></li>{/each}
-						</ul>
+						<p class="meta mt-0! mb-3">{rhythm.month}</p>
+						<div class="cal">
+							{#each ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as w, i (i)}<span class="wd">{w}</span>{/each}
+							{#each { length: rhythm.lead } as _, i (i)}<span></span>{/each}
+							{#each rhythm.cells as c (c.n)}<span class="cd" class:on={c.on} class:today={c.today} class:future={c.future}>{c.n}</span>{/each}
+						</div>
 					</div>
+					<div class="flex flex-col gap-5">
+						<p class="muted text-[0.88rem]">{rhythm.total} {rhythm.total === 1 ? 'day' : 'days'} of practice in all. Every day counts once, however many videos you do.</p>
+						<div class="flex flex-wrap gap-2">
+							{#each rhythm.milestones as m (m.n)}<span class="chip" class:opacity-40={!m.reached}>{m.reached ? '✓' : ''} {m.n} {m.n === 1 ? 'day' : 'days'}</span>{/each}
+						</div>
+						{#if rhythm.favourites.length}
+							<div>
+								<p class="meta mt-0! mb-2">Your favourites</p>
+								<ul class="flex flex-col gap-1.5">
+									{#each rhythm.favourites as f (f.id)}<li><a class="link" href="/practice/{f.id}">{f.title}</a> <span class="muted text-[0.84rem]">· {f.times}×</span></li>{/each}
+								</ul>
+							</div>
+						{/if}
+					</div>
+				</div>
 				{/if}
-				<p class="muted text-[0.84rem]">{started} {started === 1 ? 'course' : 'courses'} in progress</p>
 			</div>
 		</div>
 

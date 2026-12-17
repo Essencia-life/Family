@@ -202,6 +202,13 @@ body::before {
 	.cd.on { background: radial-gradient(circle at 40% 35%, #fff0c4, #e8b455 60%, #c4922a); color: #3a2a08; font-weight: 600; box-shadow: 0 0 12px 1px rgba(232, 180, 85, 0.45); }
 	.cd.today { outline: 1.5px solid var(--hi); animation: pulse 2.4s ease-in-out infinite; }
 	.cd.future { opacity: 0.45; }
+	.mornings.open { grid-column: 1 / -1; }
+	.mornings .chev { font-size: 1.4rem; line-height: 1; color: var(--soft); transition: transform 0.3s; }
+	.mornings.open .chev { transform: rotate(180deg); }
+	.rd { width: 9px; height: 9px; border-radius: 50%; border: 1px dashed rgb(var(--tint) / 0.3); }
+	.rd.on { border: 0; background: #e8b455; box-shadow: 0 0 6px rgba(232, 180, 85, 0.6); }
+	.rd.today { border: 1.5px solid var(--hi); }
+	::view-transition-group(mornings) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 
 	/* feature card on home */
 	.feature { position: relative; overflow: hidden; border-radius: 34px 10px 34px 10px; min-height: 380px; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(1.6rem, 4vw, 3rem); color: var(--color-stone); border: 1px solid rgba(252, 250, 244, 0.14); box-shadow: var(--shadow-xl); }

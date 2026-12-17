@@ -14,11 +14,13 @@ export function rhythm(days: string[], now = Date.now()) {
 		const date = `${today.slice(0, 7)}-${String(i + 1).padStart(2, '0')}`;
 		return { n: i + 1, on: set.has(date), today: date === today, future: date > today };
 	});
+	const recent = Array.from({ length: 14 }, (_, i) => ({ on: set.has(lisbonDay(now - (13 - i) * 864e5)), today: i === 13 }));
 	const total = set.size;
 	return {
 		month: new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' }),
 		lead,
 		cells,
+		recent,
 		thisMonth: cells.filter((c) => c.on).length,
 		total,
 		milestones: MILESTONES.map((n) => ({ n, reached: total >= n }))
