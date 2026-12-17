@@ -19,9 +19,14 @@
 		await Promise.all([getLibrary(), getCourses(), getCircles(), getLiveSessions(), getRhythm()])
 	);
 	let open = $state(false);
+	let card = $state<HTMLElement>();
 	// The card morphs into the big view (view transition); without support it just switches.
 	const toggle = () => {
-		const go = () => flushSync(() => (open = !open));
+		const go = () => {
+			flushSync(() => (open = !open));
+			// Phones: keep the opened card in view.
+			if (open) card?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+		};
 		if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go);
 		else go();
 	};
@@ -55,7 +60,7 @@
 			</a>
 		{/if}
 
-		<div class="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+		<div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
 			{#if nextLive}
 				<a href="/practice/{nextLive.id}" class="glass card flex! items-center gap-5">
 					<span class="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-full bg-fg text-bg"><PlayIcon size={22} /></span>
@@ -66,15 +71,7 @@
 					</span>
 				</a>
 			{/if}
-			<a href="/community" class="glass card flex! items-center gap-5">
-				<Moon size={68} />
-				<span>
-					<span class="meta mt-0! block">New moon check-in</span>
-					<span class="display block text-xl">{formatDay(circles.next)}</span>
-					<span class="font-accent text-[1.1rem] text-hi italic">{inDays(daysTo(circles.next))}{circles.theme ? ` · ${circles.theme.theme}` : ''}</span>
-				</span>
-			</a>
-			<div class="glass mornings" class:open style="view-transition-name: mornings">
+			<div bind:this={card} class="glass mornings" class:open style="view-transition-name: mornings">
 				<button class="flex w-full items-center gap-5 text-left" aria-expanded={open} onclick={toggle}>
 					<Ring pct={Math.min(100, Math.round((rhythm.thisMonth / rhythm.cells.length) * 100))} class="h-[68px] w-[68px] shrink-0" />
 					<span class="grow">
@@ -82,10 +79,10 @@
 						<span class="display block text-xl">{rhythm.thisMonth} this month</span>
 						<span class="mt-1 flex gap-1" aria-hidden="true">{#each rhythm.recent as d, i (i)}<i class="rd" class:on={d.on} class:today={d.today}></i>{/each}</span>
 					</span>
-					<span class="chev" aria-hidden="true">⌄</span>
+					<svg class="chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
 				</button>
 				{#if open}
-				<div class="mt-8 grid gap-8 md:grid-cols-[auto_1fr]">
+				<div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-[auto_1fr]">
 					<div>
 						<p class="meta mt-0! mb-3">{rhythm.month}</p>
 						<div class="cal">
@@ -111,6 +108,14 @@
 				</div>
 				{/if}
 			</div>
+			<a href="/community" class="glass card flex! items-center gap-5">
+				<Moon size={68} />
+				<span>
+					<span class="meta mt-0! block">New moon check-in</span>
+					<span class="display block text-xl">{formatDay(circles.next)}</span>
+					<span class="font-accent text-[1.1rem] text-hi italic">{inDays(daysTo(circles.next))}{circles.theme ? ` · ${circles.theme.theme}` : ''}</span>
+				</span>
+			</a>
 		</div>
 
 		{#if continuing.length}
