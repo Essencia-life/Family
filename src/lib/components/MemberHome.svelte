@@ -79,7 +79,7 @@
 						<span class="display block text-xl">{rhythm.thisMonth} this month</span>
 						<span class="mt-1 flex gap-1" aria-hidden="true">{#each rhythm.recent as d, i (i)}<i class="rd" class:on={d.on} class:today={d.today}></i>{/each}</span>
 					</span>
-					<span class="chev" aria-hidden="true">⌄</span>
+					<svg class="chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
 				</button>
 				{#if open}
 				<div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-[auto_1fr]">

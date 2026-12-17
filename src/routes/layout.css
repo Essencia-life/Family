@@ -204,7 +204,7 @@ body::before {
 	.cd.future { opacity: 0.45; }
 	.mornings { min-width: 0; scroll-margin-top: 5rem; }
 	.mornings.open { grid-column: 1 / -1; }
-	.mornings .chev { font-size: 1.4rem; line-height: 1; color: var(--soft); transition: transform 0.3s; }
+	.mornings .chev { flex: none; color: var(--soft); transition: transform 0.3s; }
 	.mornings.open .chev { transform: rotate(180deg); }
 	.rd { width: 9px; height: 9px; border-radius: 50%; border: 1px dashed rgb(var(--tint) / 0.3); }
 	.rd.on { border: 0; background: #e8b455; box-shadow: 0 0 6px rgba(232, 180, 85, 0.6); }
