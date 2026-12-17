@@ -7,7 +7,6 @@
 	import Moon from '#lib/components/Moon.svelte';
 	import PlayIcon from '#lib/components/PlayIcon.svelte';
 	import PracticeCard from '#lib/components/PracticeCard.svelte';
-	import Ring from '#lib/components/Ring.svelte';
 	import { getCircles } from '#lib/remote/community.remote.ts';
 	import { getCourses, getLibrary, getLiveSessions } from '#lib/remote/content.remote.ts';
 	import { getRhythm } from '#lib/remote/progress.remote.ts';
@@ -23,7 +22,6 @@
 	// Courses already started come first.
 	const continuing = $derived([...courses].sort((a, b) => b.doneCount - a.doneCount).slice(0, 3));
 	const started = $derived(courses.filter((c) => c.doneCount).length);
-	const practisedPct = $derived(practices.length ? Math.round((practices.filter((p) => p.practised).length / practices.length) * 100) : 0);
 	const daysTo = (day: string) => Math.max(0, Math.round((Date.parse(day + 'T19:00:00Z') - Date.now()) / 864e5));
 	// The server uses the time zone the browser stored in the tz cookie; the browser uses its own clock.
 	const hello = greeting(import.meta.env.SSR ? (page.data.tz ?? 'Europe/Lisbon') : undefined);
@@ -36,12 +34,6 @@
 			<div>
 				<p class="eyebrow mb-2">{hello}</p>
 				<h1 class="display text-4xl md:text-5xl">Last morning <span class="accent">practice.</span></h1>
-			</div>
-			<div>
-				<p class="meta mt-0! mb-2">Your mornings · last 7 days</p>
-				<div class="days" title="A glowing circle means you marked a practice as done that day.">
-					{#each rhythm.week as d, i (i)}<div class="dd" class:on={d.on} class:today={d.today}><i></i>{d.label}</div>{/each}
-				</div>
 			</div>
 		</div>
 
@@ -75,13 +67,34 @@
 					<span class="font-accent text-[1.1rem] text-hi italic">{inDays(daysTo(circles.next))}{circles.theme ? ` · ${circles.theme.theme}` : ''}</span>
 				</span>
 			</a>
-			<div class="glass flex items-center gap-5">
-				<Ring pct={practisedPct} class="h-[68px] w-[68px] shrink-0" />
-				<span>
-					<span class="meta mt-0! block">Your journey</span>
-					<span class="display block text-xl">{rhythm.thisMonth} {rhythm.thisMonth === 1 ? 'morning' : 'mornings'} this month</span>
-					<span class="muted text-[0.84rem]">{started} {started === 1 ? 'course' : 'courses'} in progress</span>
-				</span>
+		</div>
+
+		<div class="glass mt-5 grid gap-8 md:grid-cols-[auto_1fr]">
+			<div>
+				<p class="meta mt-0! mb-3">Your mornings · {rhythm.month}</p>
+				<div class="cal">
+					{#each ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as w, i (i)}<span class="wd">{w}</span>{/each}
+					{#each { length: rhythm.lead } as _, i (i)}<span></span>{/each}
+					{#each rhythm.cells as c (c.n)}<span class="cd" class:on={c.on} class:today={c.today} class:future={c.future}>{c.n}</span>{/each}
+				</div>
+			</div>
+			<div class="flex flex-col gap-5">
+				<div>
+					<p class="display text-3xl">{rhythm.thisMonth} {rhythm.thisMonth === 1 ? 'morning' : 'mornings'} <span class="accent">this month</span></p>
+					<p class="muted text-[0.88rem]">{rhythm.total} {rhythm.total === 1 ? 'day' : 'days'} of practice in all. Every day counts once, however many videos you do.</p>
+				</div>
+				<div class="flex flex-wrap gap-2">
+					{#each rhythm.milestones as m (m.n)}<span class="chip" class:opacity-40={!m.reached}>{m.reached ? '✓' : ''} {m.n} {m.n === 1 ? 'day' : 'days'}</span>{/each}
+				</div>
+				{#if rhythm.favourites.length}
+					<div>
+						<p class="meta mt-0! mb-2">Your favourites</p>
+						<ul class="flex flex-col gap-1.5">
+							{#each rhythm.favourites as f (f.id)}<li><a class="link" href="/practice/{f.id}">{f.title}</a> <span class="muted text-[0.84rem]">· {f.times}×</span></li>{/each}
+						</ul>
+					</div>
+				{/if}
+				<p class="muted text-[0.84rem]">{started} {started === 1 ? 'course' : 'courses'} in progress</p>
 			</div>
 		</div>
 

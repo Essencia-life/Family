@@ -4,7 +4,7 @@
 	import Thumb from './Thumb.svelte';
 	import type { Thumbnail } from '#lib/video.ts';
 
-	type Practice = { id: string; week: number; type: string; title: string; teacher: string; minutes: number; practised?: boolean; video_provider?: string; video_id?: string | null; thumbs?: Thumbnail[]; planned?: boolean; starts_at?: string | null };
+	type Practice = { id: string; week: number; type: string; title: string; teacher: string; minutes: number; practised?: boolean; times?: number; video_provider?: string; video_id?: string | null; thumbs?: Thumbnail[]; planned?: boolean; starts_at?: string | null };
 	let { practice: p, locked = false }: { practice: Practice; locked?: boolean } = $props();
 	const art = $derived(ART[p.type] ?? ART.Yoga);
 
@@ -45,7 +45,7 @@
 	</Thumb>
 	<p class="meta">{p.minutes} min · with {p.teacher}</p>
 	<p class="ttl">{p.title}</p>
-	{#if p.practised}<p class="muted text-[0.74rem]">✓ practised</p>{/if}
+	{#if p.practised}<p class="muted text-[0.74rem]">✓ practised{(p.times ?? 0) > 1 ? ` ${p.times}×` : ''}</p>{/if}
 </a>
 
 <style>

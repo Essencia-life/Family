@@ -195,12 +195,13 @@ body::before {
 	.track { height: 5px; background: rgb(var(--tint) / 0.14); border-radius: 6px; overflow: hidden; }
 	.fill { height: 100%; background: linear-gradient(90deg, var(--color-amber), var(--color-glow)); border-radius: 6px; transition: width 0.4s; }
 
-	/* streak */
-	.days { display: flex; gap: 0.7rem; }
-	.dd { text-align: center; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft); }
-	.dd i { display: block; width: 30px; height: 30px; margin: 0 auto 0.35rem; border-radius: 50%; border: 1.5px dashed rgb(var(--tint) / 0.25); }
-	.dd.on i { border: 0; background: radial-gradient(circle at 40% 35%, #fff0c4, #e8b455 60%, #c4922a); box-shadow: 0 0 16px 2px rgba(232, 180, 85, 0.5); }
-	.dd.today i { border: 1.5px solid var(--hi); animation: pulse 2.4s ease-in-out infinite; }
+	/* practice calendar */
+	.cal { display: grid; grid-template-columns: repeat(7, 2.4rem); gap: 0.3rem; text-align: center; font-size: 0.8rem; }
+	.wd { font-size: 0.62rem; letter-spacing: 0.12em; color: var(--soft); }
+	.cd { display: grid; place-items: center; height: 2.4rem; border-radius: 50%; color: var(--soft); }
+	.cd.on { background: radial-gradient(circle at 40% 35%, #fff0c4, #e8b455 60%, #c4922a); color: #3a2a08; font-weight: 600; box-shadow: 0 0 12px 1px rgba(232, 180, 85, 0.45); }
+	.cd.today { outline: 1.5px solid var(--hi); animation: pulse 2.4s ease-in-out infinite; }
+	.cd.future { opacity: 0.45; }
 
 	/* feature card on home */
 	.feature { position: relative; overflow: hidden; border-radius: 34px 10px 34px 10px; min-height: 380px; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(1.6rem, 4vw, 3rem); color: var(--color-stone); border: 1px solid rgba(252, 250, 244, 0.14); box-shadow: var(--shadow-xl); }

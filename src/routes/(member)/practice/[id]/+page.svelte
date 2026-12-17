@@ -23,10 +23,11 @@
 				<button
 					class="btn btn-amber"
 					disabled={setPractised.pending > 0}
-					onclick={() => setPractised({ id: p.id, done: !p.practised })}
+					onclick={() => setPractised({ id: p.id, done: !p.practisedToday })}
 				>
-					{p.practised ? '✓ Practised' : 'Mark as practised'}
+					{p.practisedToday ? '✓ Practised today' : p.practised ? 'Practised again today' : 'I practised today'}
 				</button>
+				{#if p.times}<p class="muted mt-3 text-[0.82rem]">You have practised this {p.times === 1 ? 'once' : `${p.times} times`}.</p>{/if}
 				{#if practisedBy.total}
 					<div class="mt-6">
 						<p class="muted mb-2 text-[0.82rem]">

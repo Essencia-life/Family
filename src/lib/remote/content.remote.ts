@@ -34,12 +34,17 @@ export const getPractices = query(async () => {
 	const member = await requireMember();
 	const [practices, practised] = await Promise.all([
 		db.from('practices').select(PRACTICE).order('published_on', { ascending: false }),
-		db.from('practised').select('practice_id').eq('user_id', member.id)
+		db.from('practised').select('practice_id, day').eq('user_id', member.id)
 	]);
-	const done = new Set(must(practised).map((p) => p.practice_id));
 	const today = lisbonToday();
+	const times = new Map<string, number>();
+	const todayDone = new Set<string>();
+	for (const r of must(practised)) {
+		times.set(r.practice_id, (times.get(r.practice_id) ?? 0) + 1);
+		if (r.day === today) todayDone.add(r.practice_id);
+	}
 	// `upcoming`: not in the library yet (publish date ahead, or a live stream that has not ended).
-	return must(practices).map((p) => ({ ...p, week: isoWeek(p.published_on), practised: done.has(p.id), planned: planned(p), upcoming: planned(p) || p.published_on > today }));
+	return must(practices).map((p) => ({ ...p, week: isoWeek(p.published_on), practised: times.has(p.id), times: times.get(p.id) ?? 0, practisedToday: todayDone.has(p.id), planned: planned(p), upcoming: planned(p) || p.published_on > today }));
 });
 
 /** The library: uploaded practices. */
