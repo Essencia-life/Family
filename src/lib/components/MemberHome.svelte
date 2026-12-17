@@ -71,14 +71,6 @@
 					</span>
 				</a>
 			{/if}
-			<a href="/community" class="glass card flex! items-center gap-5">
-				<Moon size={68} />
-				<span>
-					<span class="meta mt-0! block">New moon check-in</span>
-					<span class="display block text-xl">{formatDay(circles.next)}</span>
-					<span class="font-accent text-[1.1rem] text-hi italic">{inDays(daysTo(circles.next))}{circles.theme ? ` · ${circles.theme.theme}` : ''}</span>
-				</span>
-			</a>
 			<div bind:this={card} class="glass mornings" class:open style="view-transition-name: mornings">
 				<button class="flex w-full items-center gap-5 text-left" aria-expanded={open} onclick={toggle}>
 					<Ring pct={Math.min(100, Math.round((rhythm.thisMonth / rhythm.cells.length) * 100))} class="h-[68px] w-[68px] shrink-0" />
@@ -116,6 +108,14 @@
 				</div>
 				{/if}
 			</div>
+			<a href="/community" class="glass card flex! items-center gap-5">
+				<Moon size={68} />
+				<span>
+					<span class="meta mt-0! block">New moon check-in</span>
+					<span class="display block text-xl">{formatDay(circles.next)}</span>
+					<span class="font-accent text-[1.1rem] text-hi italic">{inDays(daysTo(circles.next))}{circles.theme ? ` · ${circles.theme.theme}` : ''}</span>
+				</span>
+			</a>
 		</div>
 
 		{#if continuing.length}
